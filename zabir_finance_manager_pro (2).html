@@ -1,0 +1,4287 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zabir Finance Manager Pro</title>
+  <!-- Google Fonts & Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <!-- Chart.js CDN for High-Quality Interactive Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    /* DESIGN SYSTEM & VARIABLES */
+    :root {
+      --primary: #0F172A;
+      --secondary: #2563EB;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --warning: #F59E0B;
+      --background: #F8FAFC;
+      --surface: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="dark"] {
+      --primary: #1E293B;
+      --secondary: #3B82F6;
+      --success: #22C55E;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --background: #0B0F19;
+      --surface: #111827;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border: #1F2937;
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    }
+
+    /* GLOBAL RESET */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--text-main);
+      overflow-x: hidden;
+      transition: var(--transition);
+      font-size: 14px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    /* APP CONTAINER */
+    #app-container {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* SCREEN MANAGEMENT */
+    .screen {
+      display: none;
+      width: 100%;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    /* FIT-TO-SCREEN FOR DESKTOP VIEWS */
+    @media (min-width: 1025px) {
+      body, #app-container, .app-shell, .main-container {
+        height: 100vh;
+        overflow: hidden;
+      }
+      .content-area {
+        height: calc(100vh - 70px);
+        overflow-y: auto;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      /* Dashboard compact layouts to avoid scrollbar */
+      #tab-dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        height: 100%;
+      }
+      .stats-grid {
+        margin-bottom: 0px !important;
+        flex-shrink: 0;
+      }
+      .dashboard-row {
+        margin-bottom: 0px !important;
+        flex: 1;
+        min-height: 280px;
+        max-height: 400px;
+      }
+      #tab-dashboard .panel {
+        flex: 1.2;
+        margin-bottom: 0px !important;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      #tab-dashboard .panel .table-responsive {
+        flex: 1;
+        overflow-y: auto;
+      }
+    }
+
+    /* SCROLLBAR CUSTOMIZATION */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-muted);
+    }
+
+    /* LOGIN SCREEN STYLE */
+    .login-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+      background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.15), transparent), var(--background);
+      padding: 20px;
+    }
+
+    .login-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      position: relative;
+    }
+
+    .login-logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      color: white;
+      border-radius: var(--radius-lg);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .login-header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    .login-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .form-input:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 14px;
+      top: 36px;
+      cursor: pointer;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .login-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 24px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--secondary), #1D4ED8);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    /* DEMO PANEL */
+    .demo-panel-container {
+      margin-top: 24px;
+      background-color: rgba(37, 99, 235, 0.05);
+      border: 1px dashed var(--secondary);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .demo-title {
+      font-weight: 700;
+      color: var(--secondary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .demo-credentials {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .demo-btn {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* MAIN APP SHELL */
+    .app-shell {
+      display: flex;
+      width: 100%;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR STYLE (DESKTOP) */
+    .sidebar {
+      width: 280px;
+      background-color: var(--primary);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.05);
+      transition: var(--transition);
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      background-color: var(--secondary);
+      border-radius: var(--radius-md);
+      color: white;
+    }
+
+    .sidebar-title h2 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .sidebar-title p {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .sidebar-menu {
+      flex: 1;
+      padding: 20px 12px;
+      list-style-type: none;
+      overflow-y: auto;
+    }
+
+    .menu-item {
+      margin-bottom: 4px;
+    }
+
+    .menu-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .menu-link:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      color: white;
+    }
+
+    .menu-link.active {
+      background-color: var(--secondary);
+      color: white;
+      font-weight: 600;
+    }
+
+    .menu-link .material-symbols-outlined {
+      font-size: 20px;
+    }
+
+    .sidebar-footer {
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.4);
+      text-align: center;
+    }
+
+    /* MAIN CONTAINER */
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* TOPBAR STYLE */
+    .topbar {
+      height: 70px;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      z-index: 99;
+      position: sticky;
+      top: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .page-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .realtime-clock {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-toggle-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      transition: var(--transition);
+    }
+
+    .theme-toggle-btn:hover {
+      background-color: var(--background);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--background);
+      padding: 6px 14px;
+      border-radius: 50px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
+      background-color: var(--secondary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .profile-info {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* MAIN CONTENT WRAPPER */
+    .content-area {
+      flex: 1;
+      padding: 32px;
+      background-color: var(--background);
+    }
+
+    /* EMERGENCY RED ALERT BANNER */
+    .emergency-banner {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background-color: rgba(220, 38, 38, 0.1);
+      border: 1px solid var(--danger);
+      padding: 16px;
+      border-radius: var(--radius-md);
+      margin-bottom: 24px;
+      color: var(--danger);
+    }
+    .emergency-banner.active {
+      display: flex;
+    }
+
+    /* DASHBOARD CARD & GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-icon {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      color: var(--text-muted);
+      opacity: 0.15;
+      font-size: 32px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .stat-meta {
+      font-size: 11px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .score-badge {
+      padding: 2px 8px;
+      border-radius: 50px;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .score-darurat { background-color: rgba(220, 38, 38, 0.1); color: var(--danger); }
+    .score-waspada { background-color: rgba(245, 158, 11, 0.1); color: var(--warning); }
+    .score-stabil { background-color: rgba(37, 99, 235, 0.1); color: var(--secondary); }
+    .score-sehat { background-color: rgba(22, 163, 74, 0.1); color: var(--success); }
+
+    /* CHARTS SECTION */
+    .dashboard-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .chart-container {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+
+    .chart-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* REAL CHART CANVAS STYLING */
+    .chart-canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 220px;
+    }
+
+    /* FORM & TABLE MODULE STYLE */
+    .panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      transition: var(--transition);
+      font-size: 13px;
+    }
+
+    .btn-primary { background-color: var(--secondary); color: white; }
+    .btn-primary:hover { background-color: #1D4ED8; }
+    .btn-outline { background-color: transparent; border-color: var(--border); color: var(--text-main); }
+    .btn-outline:hover { background-color: var(--background); }
+    .btn-success { background-color: var(--success); color: white; }
+    .btn-danger { background-color: var(--danger); color: white; }
+
+    /* TABLE DESIGN */
+    .table-responsive {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .data-table th {
+      padding: 12px 14px;
+      border-bottom: 2px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .data-table tr:hover {
+      background-color: rgba(37, 99, 235, 0.02);
+    }
+
+    /* CATEGORY BOXES STYLING */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+      margin-top: 12px;
+    }
+
+    .category-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      height: fit-content;
+    }
+
+    .category-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .category-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 12px;
+    }
+
+    .category-card-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .category-card-total {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .category-item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .category-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background-color: var(--background);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .category-item-row:hover {
+      border-color: var(--secondary);
+    }
+
+    .item-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .item-row-desc {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .item-row-date {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .item-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-row-amount {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .btn-edit-row, .btn-delete-row {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 50%;
+      transition: var(--transition);
+    }
+
+    .btn-edit-row { color: var(--secondary); }
+    .btn-edit-row:hover { background-color: rgba(37, 99, 235, 0.1); }
+    .btn-delete-row { color: var(--danger); }
+    .btn-delete-row:hover { background-color: rgba(220, 38, 38, 0.1); }
+
+    /* BUDGET PROGRESS INDICATORS */
+    .budget-progress-bar {
+      width: 100%;
+      height: 8px;
+      background-color: var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .budget-progress-fill {
+      height: 100%;
+      background-color: var(--secondary);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    /* BADGES */
+    .badge {
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-success { background-color: rgba(22, 163, 74, 0.1); color: var(--success); }
+    .badge-danger { background-color: rgba(220, 38, 38, 0.1); color: var(--danger); }
+    .badge-warning { background-color: rgba(245, 158, 11, 0.1); color: var(--warning); }
+
+    /* CALENDAR SCHEDULER DESIGN */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .calendar-card {
+      padding: 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      position: relative;
+      transition: var(--transition);
+    }
+
+    .calendar-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .calendar-card-header {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .calendar-card-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    /* MODAL GLASSMORPHISM */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      max-width: 500px;
+      width: 100%;
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .modal-header {
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background-color: var(--primary);
+      color: white;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 500;
+      min-width: 250px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .toast.active {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* MOCK CHAT SCREEN FOR AI COACH */
+    .chat-container-box {
+      display: flex;
+      flex-direction: column;
+      height: 500px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      line-height: 1.5;
+    }
+
+    .message.system {
+      align-self: flex-start;
+      background-color: var(--background);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background-color: var(--secondary);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-input-area {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      background-color: var(--surface);
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      outline: none;
+    }
+
+    /* MOBILE NAVIGATION */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: var(--primary);
+      color: white;
+      z-index: 101;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .mobile-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+    }
+
+    .mobile-nav-item.active {
+      color: var(--secondary);
+    }
+
+    /* PRINT STYLES */
+    @media print {
+      .sidebar, .topbar, .mobile-nav, .btn-group, .theme-toggle-btn, .modal-overlay, .toast-container {
+        display: none !important;
+      }
+      body {
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 12pt !important;
+      }
+      #print-section-report, #print-section {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 20px !important;
+      }
+      .data-table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      .data-table th, .data-table td {
+        border: 1px solid #1e293b !important;
+        padding: 8px !important;
+        color: black !important;
+      }
+    }
+
+    /* RESPONSIVE BREAKPOINTS */
+    @media (max-width: 1024px) {
+      .sidebar {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: block;
+      }
+      .topbar {
+        padding: 0 20px;
+      }
+      .content-area {
+        padding: 20px;
+      }
+      .dashboard-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .mobile-nav {
+        display: flex;
+      }
+      .content-area {
+        padding-bottom: 80px;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-group {
+        width: 100%;
+        flex-direction: column;
+      }
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .topbar-right .realtime-clock {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- ROOT CONTAINER FOR APP -->
+  <div id="app-container">
+
+    <!-- LOGIN SCREEN -->
+    <div id="screen-login" class="screen active">
+      <div class="login-container">
+        <div class="login-card">
+          <div class="login-logo">
+            <span class="material-symbols-outlined" style="font-size: 32px;">account_balance_wallet</span>
+          </div>
+          <div class="login-header">
+            <h1>Zabir Finance Manager Pro</h1>
+            <p>"Discipline Today, Financial Freedom Tomorrow."</p>
+          </div>
+
+          <form id="login-form" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label class="form-label">Username</label>
+              <input type="text" id="login-username" class="form-input" placeholder="Masukkan username" required value="admin">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" id="login-password" class="form-input" placeholder="Masukkan password" required value="admin123">
+              <span class="material-symbols-outlined password-toggle" onclick="togglePassword('login-password')">visibility</span>
+            </div>
+            <div class="login-options">
+              <label class="checkbox-label">
+                <input type="checkbox" checked> Ingat Saya
+              </label>
+              <a href="#" style="color: var(--secondary); font-weight: 600;">Lupa Password?</a>
+            </div>
+            <button type="submit" class="btn-submit">
+              <span>Masuk Aplikasi</span>
+              <span class="material-symbols-outlined">login</span>
+            </button>
+          </form>
+
+          <div id="demo-only-wrapper"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN APP SCREEN (SHELL) -->
+    <div id="screen-app" class="screen">
+      <div class="app-shell">
+        
+        <!-- SIDEBAR DESKTOP -->
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-logo">
+              <span class="material-symbols-outlined">account_balance_wallet</span>
+            </div>
+            <div class="sidebar-title">
+              <h2>Zabir Finance Pro</h2>
+              <p>v1.0.0 Enterprise</p>
+            </div>
+          </div>
+          
+          <ul class="sidebar-menu">
+            <li class="menu-item">
+              <a class="menu-link active" onclick="switchTab('dashboard')">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('pribadi')">
+                <span class="material-symbols-outlined">person</span>
+                <span>Keuangan Pribadi</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('bakso')">
+                <span class="material-symbols-outlined">restaurant</span>
+                <span>Usaha Bakso</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('hutang')">
+                <span class="material-symbols-outlined">credit_card</span>
+                <span>Manajemen Hutang</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('cashflow')">
+                <span class="material-symbols-outlined">insights</span>
+                <span>Cash Flow</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('budget')">
+                <span class="material-symbols-outlined">receipt_long</span>
+                <span>Budget Planner</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('darurat')">
+                <span class="material-symbols-outlined">medical_services</span>
+                <span>Dana Darurat</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('score')">
+                <span class="material-symbols-outlined">finance_mode</span>
+                <span>Financial Score</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('laporan')">
+                <span class="material-symbols-outlined">assessment</span>
+                <span>Laporan</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('kalender')">
+                <span class="material-symbols-outlined">calendar_today</span>
+                <span>Kalender Tagihan</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('ai-coach')">
+                <span class="material-symbols-outlined">psychology</span>
+                <span>AI Financial Coach</span>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a class="menu-link" onclick="switchTab('pengaturan')">
+                <span class="material-symbols-outlined">settings</span>
+                <span>Pengaturan</span>
+              </a>
+            </li>
+            <li class="menu-item" style="margin-top: 20px;">
+              <a class="menu-link" onclick="handleLogout()" style="color: var(--danger)">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Keluar</span>
+              </a>
+            </li>
+          </ul>
+          
+          <div class="sidebar-footer">
+            Generated by WebApp Studio Pro
+          </div>
+        </aside>
+
+        <!-- MAIN CONTAINER -->
+        <div class="main-container">
+          
+          <!-- TOPBAR -->
+          <header class="topbar">
+            <div class="topbar-left">
+              <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <span class="material-symbols-outlined">menu</span>
+              </button>
+              <h1 class="page-title" id="current-page-title">Dashboard</h1>
+            </div>
+            
+            <div class="topbar-right">
+              <div class="realtime-clock">
+                <span class="material-symbols-outlined">schedule</span>
+                <span id="live-time">10 Jul 2026, 15:05</span>
+              </div>
+              <button class="theme-toggle-btn" onclick="toggleTheme()">
+                <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+              </button>
+              <div class="profile-pill" onclick="switchTab('pengaturan')">
+                <div class="avatar-circle">Z</div>
+                <div class="profile-info">Zabir</div>
+              </div>
+            </div>
+          </header>
+
+          <!-- MAIN CONTENT AREA -->
+          <main class="content-area">
+            
+            <!-- EMERGENCY MODE CRITICAL BANNER -->
+            <div id="critical-emergency-banner" class="emergency-banner">
+              <span class="material-symbols-outlined">error</span>
+              <div>
+                <strong>MODE DARURAT FINANSIAL AKTIF!</strong> Saldo Anda di bawah Rp500.000. AI Coach siap merekomendasikan prioritas pembayaran.
+              </div>
+            </div>
+
+            <!-- TAB: DASHBOARD -->
+            <div id="tab-dashboard" class="tab-content">
+              <!-- Grid 4 Kolom Status Utama -->
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <span class="material-symbols-outlined stat-icon">star</span>
+                  <div class="stat-label">Financial Score</div>
+                  <div class="stat-value" id="dash-score-val">72</div>
+                  <div class="stat-meta">
+                    <span class="score-badge score-stabil" id="dash-score-badge">STABIL</span>
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <span class="material-symbols-outlined stat-icon">arrow_upward</span>
+                  <div class="stat-label">Total Pendapatan</div>
+                  <div class="stat-value" id="dash-income-val">Rp 6.900.000</div>
+                  <div class="stat-meta" style="color: var(--success)">
+                    <span class="material-symbols-outlined">trending_up</span> Bulan ini
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <span class="material-symbols-outlined stat-icon">arrow_downward</span>
+                  <div class="stat-label">Total Pengeluaran</div>
+                  <div class="stat-value" id="dash-expense-val">Rp 4.320.000</div>
+                  <div class="stat-meta" style="color: var(--danger)">
+                    <span class="material-symbols-outlined">trending_down</span> Termasuk cicilan
+                  </div>
+                </div>
+                <div class="stat-card">
+                  <span class="material-symbols-outlined stat-icon">account_balance</span>
+                  <div class="stat-label">Sisa Dana Darurat</div>
+                  <div class="stat-value" id="dash-emergency-val">Rp 3.500.000</div>
+                  <div class="stat-meta">
+                    Target: Rp 10.000.000
+                  </div>
+                </div>
+              </div>
+
+              <!-- Baris Grafik -->
+              <div class="dashboard-row">
+                <div class="chart-container">
+                  <div class="chart-title">
+                    <span>Arus Keuangan Bulan Ini</span>
+                    <span class="badge badge-success">Sehat</span>
+                  </div>
+                  <!-- REAL CHART JS CANVAS -->
+                  <div class="chart-canvas-wrapper">
+                    <canvas id="mainFlowChartJs"></canvas>
+                  </div>
+                  <div id="chart-explanation"></div>
+                </div>
+                
+                <div class="chart-container">
+                  <div class="chart-title">Bebas Hutang Progress</div>
+                  <div style="display:flex; flex-direction:column; gap: 12px; margin-top:10px;">
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:600; margin-bottom: 2px;">
+                        <span>Kredivo (Lunas 18 Bln)</span>
+                        <span>2 / 18 Bln</span>
+                      </div>
+                      <div class="budget-progress-bar"><div class="budget-progress-fill" style="width: 11%; background-color: var(--success);"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:600; margin-bottom: 2px;">
+                        <span>BTN</span>
+                        <span>35%</span>
+                      </div>
+                      <div class="budget-progress-bar"><div class="budget-progress-fill" style="width: 35%; background-color: var(--warning);"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:600; margin-bottom: 2px;">
+                        <span>Total Bebas Hutang</span>
+                        <span>12.5%</span>
+                      </div>
+                      <div class="budget-progress-bar"><div class="budget-progress-fill" style="width: 12.5%; background-color: var(--danger);"></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Transaksi Terbaru / Quick Actions -->
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Aksi Cepat Finansial</div>
+                  <div class="btn-group">
+                    <button class="btn btn-primary" onclick="openModal('modal-add-transaksi')">
+                      <span class="material-symbols-outlined">add</span> Catat Transaksi
+                    </button>
+                    <button class="btn btn-outline" onclick="switchTab('ai-coach')">
+                      <span class="material-symbols-outlined">psychology</span> Tanya Coach AI
+                    </button>
+                  </div>
+                </div>
+                
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Tanggal</th>
+                        <th>Kategori</th>
+                        <th>Deskripsi</th>
+                        <th>Tipe</th>
+                        <th>Jumlah</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-recent-transactions">
+                      <!-- Rendered dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: KEUANGAN PRIBADI -->
+            <div id="tab-pribadi" class="tab-content" style="display:none;">
+              <div class="panel-header" style="margin-bottom: 24px;">
+                <div>
+                  <h2 class="panel-title" style="font-size: 20px;">Catatan Keuangan Pribadi</h2>
+                  <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Arus kas per kategori pendapatan dan pengeluaran rill Anda.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('modal-add-transaksi')">
+                  <span class="material-symbols-outlined">add</span> Tambah Transaksi
+                </button>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 32px;">
+                
+                <!-- Kelompok Pemasukan -->
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                    <span class="material-symbols-outlined" style="color: var(--success)">arrow_circle_down</span>
+                    <h3 style="font-size: 15px; font-weight: 700; color: var(--success); text-transform: uppercase; letter-spacing: 0.5px;">Kategori Pendapatan (Inflow)</h3>
+                  </div>
+                  <div class="category-grid" id="pribadi-income-cards">
+                    <!-- Dynamic Income Category Cards -->
+                  </div>
+                </div>
+
+                <!-- Kelompok Pengeluaran -->
+                <div>
+                  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                    <span class="material-symbols-outlined" style="color: var(--danger)">arrow_circle_up</span>
+                    <h3 style="font-size: 15px; font-weight: 700; color: var(--danger); text-transform: uppercase; letter-spacing: 0.5px;">Kategori Pengeluaran (Outflow)</h3>
+                  </div>
+                  <div class="category-grid" id="pribadi-expense-cards">
+                    <!-- Dynamic Expense Category Cards -->
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- TAB: USAHA BAKSO -->
+            <div id="tab-bakso" class="tab-content" style="display:none;">
+              <div class="stats-grid">
+                <div class="stat-card">
+                  <div class="stat-label">Omzet Bulan Ini</div>
+                  <div class="stat-value" id="bakso-total-omzet">Rp 0</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Total Nilai Stok Bahan</div>
+                  <div class="stat-value" id="bakso-total-stock">Rp 1.200.000</div>
+                  <button class="btn btn-outline" style="padding: 2px 8px; font-size: 10px; margin-top: 6px; width: fit-content; align-self: flex-start;" onclick="openStockModal()">Update Nilai Stok</button>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Selisih Stok vs Omzet</div>
+                  <div class="stat-value" id="bakso-stock-difference" style="color: var(--secondary);">Rp 0</div>
+                  <div class="stat-meta" id="bakso-stock-diff-meta" style="font-size: 10px; color: var(--text-muted);">Membandingkan total omzet terhadap persediaan stok.</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Operasional & Produksi</div>
+                  <div class="stat-value" id="bakso-total-modal">Rp 0</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Laba Bersih</div>
+                  <div class="stat-value" id="bakso-total-laba">Rp 0</div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Data Penjualan & Operasional Bakso</div>
+                  <div class="btn-group">
+                    <button class="btn btn-outline" onclick="printBaksoReport()">
+                      <span class="material-symbols-outlined">print</span> Print
+                    </button>
+                    <button class="btn btn-outline" onclick="downloadBaksoPDF()">
+                      <span class="material-symbols-outlined">picture_as_pdf</span> PDF
+                    </button>
+                    <button class="btn btn-outline" onclick="downloadBaksoExcel()">
+                      <span class="material-symbols-outlined">table_view</span> Excel
+                    </button>
+                    <button class="btn btn-primary" onclick="openModal('modal-add-bakso')">
+                      <span class="material-symbols-outlined">add_business</span> Catat Penjualan Harian
+                    </button>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Hari & Tanggal</th>
+                        <th>Pendapatan QRIS</th>
+                        <th>Pendapatan Tunai</th>
+                        <th>Total Omzet</th>
+                        <th>Modal Produksi</th>
+                        <th>Belanja Bahan</th>
+                        <th>Pengeluaran Lain</th>
+                        <th>Gaji Karyawan</th>
+                        <th>Total Pengeluaran</th>
+                        <th>Laba Bersih</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="bakso-table-body">
+                      <!-- Dynamic records -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: MANAJEMEN HUTANG -->
+            <div id="tab-hutang" class="tab-content" style="display:none;">
+              <!-- 4-1. DAFTAR PINJAMAN -->
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Daftar Pinjaman / Hutang Aktif</div>
+                  <button class="btn btn-danger" onclick="openModal('modal-add-debt')">
+                    <span class="material-symbols-outlined">add_card</span> Tambah Catatan Hutang
+                  </button>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Nama Hutang / Kreditur</th>
+                        <th>Lembaga / Bank</th>
+                        <th>Sisa Hutang</th>
+                        <th>Cicilan Bulanan</th>
+                        <th>Bunga</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="debt-table-body">
+                      <!-- Dynamic records -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 4-2. NEW FITUR: DEBT PAYOFF SIMULATOR -->
+              <div class="panel" style="border-top: 4px solid var(--secondary)">
+                <div class="panel-header">
+                  <div class="panel-title" style="display:flex; align-items:center; gap:8px;">
+                    <span class="material-symbols-outlined" style="color:var(--secondary)">calculate</span>
+                    Simulator Percepatan Bebas Hutang (Snowball vs Avalanche)
+                  </div>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">
+                  Mensimulasikan cara cerdas melunasi seluruh hutang Anda dengan menambah kapasitas setoran ekstra bulanan.
+                </p>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:20px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Setoran Ekstra Bulanan (IDR)</label>
+                    <input type="number" id="payoff-extra-payment" class="form-input" placeholder="Contoh: 1000000" value="1000000">
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Metode Pelunasan</label>
+                    <select id="payoff-method" class="form-input">
+                      <option value="snowball">Debt Snowball (Fokus Saldo Terkecil)</option>
+                      <option value="avalanche">Debt Avalanche (Fokus Bunga Tertinggi)</option>
+                    </select>
+                  </div>
+                  <div style="display:flex; align-items:flex-end;">
+                    <button class="btn btn-primary" onclick="runPayoffSimulation()" style="width:100%;">
+                      <span class="material-symbols-outlined">bolt</span> Mulai Simulasi Proyeksi
+                    </button>
+                  </div>
+                </div>
+
+                <!-- SIMULATOR RESULT -->
+                <div id="payoff-sim-result" style="display:none; background-color: rgba(37, 99, 235, 0.03); border: 1px solid var(--border); padding: 20px; border-radius: var(--radius-md);">
+                  <!-- Populated dynamically via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: CASH FLOW -->
+            <div id="tab-cashflow" class="tab-content" style="display:none;">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Arus Kas Masuk & Keluar</div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom: 20px;">
+                  <div style="background-color:rgba(22, 163, 74, 0.05); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--success);">
+                    <h4 style="color:var(--success)">Total Kas Masuk</h4>
+                    <p style="font-size:24px; font-weight:800; margin-top:8px;" id="cf-masuk">Rp 0</p>
+                  </div>
+                  <div style="background-color:rgba(220, 38, 38, 0.05); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--danger);">
+                    <h4 style="color:var(--danger)">Total Kas Keluar</h4>
+                    <p style="font-size:24px; font-weight:800; margin-top:8px;" id="cf-keluar">Rp 0</p>
+                  </div>
+                </div>
+
+                <!-- NEW FITUR: CHARTS FOR EXPENSE ALLOCATION -->
+                <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:20px; margin-bottom: 24px;">
+                  <div class="table-responsive">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>Kategori</th>
+                          <th>Tipe</th>
+                          <th>Jumlah</th>
+                          <th>Persentase Alokasi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="cashflow-summary-body">
+                        <!-- Dynamic summary lines -->
+                      </tbody>
+                    </table>
+                  </div>
+                  <div style="display:flex; justify-content:center; align-items:center; background-color: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding:16px;">
+                    <div style="width:220px; height:220px; position:relative;">
+                      <canvas id="expenseAllocationChartJs"></canvas>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- CASH FLOW ANALYSIS/CONCLUSION BOX -->
+                <div class="panel" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(15, 23, 74, 0.03)); border: 1px solid var(--border); margin-top: 24px; margin-bottom:0;">
+                  <h4 style="display:flex; align-items:center; gap:8px; color: var(--secondary); margin-bottom: 10px;">
+                    <span class="material-symbols-outlined">summarize</span>
+                    Kesimpulan Analisis Arus Kas Rill
+                  </h4>
+                  <p id="cashflow-conclusion-text" style="font-size: 13px; line-height: 1.6; color: var(--text-main);"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: BUDGET PLANNER -->
+            <div id="tab-budget" class="tab-content" style="display:none;">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Zero-Based Budget Planner</div>
+                  <div id="budget-warn-banner" style="display:none; color: var(--danger); font-weight:700;"></div>
+                </div>
+                <p style="margin-bottom:12px; color:var(--text-muted)">
+                  Aturan utama: <strong>Setiap Rupiah pendapatan Anda harus dialokasikan ke tujuan tertentu</strong> hingga selisih pengeluaran & tabungan menjadi Rp 0.
+                </p>
+
+                <!-- EXPLANATION NOTE ABOUT SURPLUS ALLOCATION -->
+                <div style="background-color: rgba(37, 99, 235, 0.05); border: 1px solid var(--secondary); border-radius: var(--radius-md); padding: 12px; margin-bottom: 20px; font-size:12px; line-height: 1.5; color: var(--secondary);">
+                  <span class="material-symbols-outlined" style="vertical-align: middle; font-size: 16px;">info</span>
+                  <strong>Ke mana sisa anggaran rill pergi?</strong> Jika realisasi belanja bulanan Anda di bawah anggaran target, sisa dana rill tersebut otomatis menambah surplus kas bersih bulanan yang dapat dilihat di menu <strong>Cash Flow</strong>. Anda sangat disarankan untuk mentransfer sisa surplus tersebut ke menu <strong>Dana Darurat</strong> atau digunakan untuk melunasi cicilan di menu <strong>Manajemen Hutang</strong>.
+                </div>
+
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Kategori Anggaran</th>
+                        <th>Alokasi Target</th>
+                        <th>Penggunaan Riil</th>
+                        <th>Status / Sisa</th>
+                        <th>Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="budget-planner-body">
+                      <!-- Dynamic planner rows -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: DANA DARURAT -->
+            <div id="tab-darurat" class="tab-content" style="display:none;">
+              <div class="panel" style="text-align: center; padding: 40px 20px; margin-bottom: 20px;">
+                <span class="material-symbols-outlined" style="font-size: 64px; color: var(--secondary)">medical_services</span>
+                <h3 style="margin: 16px 0 8px;">Simpanan Dana Darurat</h3>
+                <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 24px;">
+                  Sangat krusial untuk menghadapi situasi darurat tanpa harus berhutang kembali.
+                </p>
+                
+                <div style="max-width:400px; margin:0 auto 10px;">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-weight:700;">
+                    <span>Progress Tabungan</span>
+                    <span id="emergency-progress-percent">35%</span>
+                  </div>
+                  <div class="budget-progress-bar"><div class="budget-progress-fill" id="emergency-progress-fill" style="width:35%"></div></div>
+                  <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:var(--text-muted)">
+                    <span id="emergency-current-txt">Terisi: Rp 3.500.000</span>
+                    <span id="emergency-target-txt">Target: Rp 10.000.000</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Setoran Cepat Dana Darurat -->
+              <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px;">
+                <div class="panel" style="margin-bottom:0;">
+                  <h4 style="font-weight:700; margin-bottom:16px;">Setoran Cepat Dana Darurat</h4>
+                  <form onsubmit="handleQuickEmergencyFund(event)">
+                    <div class="form-group">
+                      <label class="form-label">Sumber Dana / Keterangan</label>
+                      <input type="text" id="em-quick-desc" class="form-input" placeholder="Contoh: Alokasi Sisa Laba Bakso" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Jumlah Setoran (IDR)</label>
+                      <input type="number" id="em-quick-amount" class="form-input" placeholder="Contoh: 500000" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Setor Sekarang</button>
+                  </form>
+                </div>
+                
+                <div class="panel" style="margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between; background-color: rgba(22, 163, 74, 0.03); border: 1px dashed var(--success);">
+                  <div>
+                    <h4 style="font-weight:700; color:var(--success); margin-bottom:12px; display:flex; align-items:center; gap:6px;">
+                      <span class="material-symbols-outlined">shield</span>
+                      Tingkat Keamanan Keuangan
+                    </h4>
+                    <p id="em-safety-recommendation" style="font-size:12px; line-height:1.6; color: var(--text-main);">
+                      Memuat analisis ketahanan dana darurat...
+                    </p>
+                  </div>
+                  <div style="border-top: 1px dashed var(--border); padding-top:12px; margin-top:12px; font-size:11px; color: var(--text-muted);">
+                    *Dana darurat wajib disimpan pada instrumen aman dan cair cepat (rekening bank terpisah atau reksa dana pasar uang).
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: FINANCIAL SCORE -->
+            <div id="tab-score" class="tab-content" style="display:none;">
+              <div class="panel" style="margin-bottom: 20px;">
+                <div class="panel-header">
+                  <div class="panel-title">Kalkulasi Financial Health Score</div>
+                </div>
+                <div style="text-align:center; padding: 20px 0;">
+                  <div style="font-size:64px; font-weight:800; color:var(--secondary);" id="score-page-value">72</div>
+                  <div style="margin:6px 0 16px;"><span class="score-badge score-stabil" id="score-page-badge" style="font-size:14px; padding: 6px 16px;">STABIL</span></div>
+                  <p style="color:var(--text-muted); max-width: 500px; margin:0 auto;">
+                    Skor kesehatan keuangan dihitung secara otomatis berdasarkan 4 indikator utama rasio kesehatan finansial di bawah ini.
+                  </p>
+                </div>
+              </div>
+
+              <!-- REDESIGNED DETAILED SCORE BREAKDOWN -->
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom: 24px;">
+                <!-- DSR -->
+                <div class="panel" style="margin-bottom: 0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h4 style="font-weight:700; font-size: 14px;">Debt Service Ratio (Rasio Hutang)</h4>
+                    <span class="badge" id="score-dsr-badge">...</span>
+                  </div>
+                  <p style="font-size:12px; color:var(--text-muted); line-height:1.5;" id="score-dsr-advice">...</p>
+                </div>
+
+                <!-- Saving Ratio -->
+                <div class="panel" style="margin-bottom: 0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h4 style="font-weight:700; font-size: 14px;">Saving Ratio (Kemampuan Tabung)</h4>
+                    <span class="badge" id="score-saving-badge">...</span>
+                  </div>
+                  <p style="font-size:12px; color:var(--text-muted); line-height:1.5;" id="score-saving-advice">...</p>
+                </div>
+
+                <!-- Emergency Buffer -->
+                <div class="panel" style="margin-bottom: 0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h4 style="font-weight:700; font-size: 14px;">Emergency Fund Readiness</h4>
+                    <span class="badge" id="score-em-badge">...</span>
+                  </div>
+                  <p style="font-size:12px; color:var(--text-muted); line-height:1.5;" id="score-em-advice">...</p>
+                </div>
+
+                <!-- Budget Discipline -->
+                <div class="panel" style="margin-bottom: 0;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <h4 style="font-weight:700; font-size: 14px;">Disiplin Anggaran (Zero-Based)</h4>
+                    <span class="badge badge-success">DISIPLIN</span>
+                  </div>
+                  <p style="font-size:12px; color:var(--text-muted); line-height:1.5;">Anda berhasil memetakan rincian alokasi anggaran target hingga rill. Menekan kebocoran dana tak terduga dengan sangat efisien.</p>
+                </div>
+              </div>
+
+              <!-- NEW FITUR: INTERACTIVE FINANCIAL STRESS TESTER -->
+              <div class="panel" style="border-top: 4px solid var(--warning)">
+                <div class="panel-header">
+                  <div class="panel-title" style="display:flex; align-items:center; gap:8px;">
+                    <span class="material-symbols-outlined" style="color:var(--warning)">warning</span>
+                    Financial Stress Test Engine
+                  </div>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 16px;">
+                  Uji ketangguhan stabilitas keuangan Anda terhadap skenario krisis rill secara instan.
+                </p>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:20px;">
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Skenario Penurunan Laba Bakso</label>
+                    <select id="stress-bakso-drop" class="form-input">
+                      <option value="0">Normal (0% Drop)</option>
+                      <option value="0.3">Penurunan Omzet 30%</option>
+                      <option value="0.5">Krisis Produksi (Penurunan 50%)</option>
+                      <option value="1">Tutup Sementara (100% Drop)</option>
+                    </select>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Kejadian Kritis Tak Terduga</label>
+                    <select id="stress-emergency-cost" class="form-input">
+                      <option value="0">Tidak Ada</option>
+                      <option value="2000000">Keluarga Sakit Medis (Beban Rp 2.000.000)</option>
+                      <option value="5000000">Kerusakan Gerobak / Alat Produksi (Beban Rp 5.000.000)</option>
+                      <option value="10000000">Darurat Ekstrem (Beban Rp 10.000.000)</option>
+                    </select>
+                  </div>
+                  <div style="display:flex; align-items:flex-end;">
+                    <button class="btn btn-outline" style="width:100%; border-color:var(--warning); color:var(--warning);" onclick="runStressSimulation()">
+                      <span class="material-symbols-outlined">shield_heart</span> Jalankan Diagnostik
+                    </button>
+                  </div>
+                </div>
+
+                <!-- STRESS TEST RESULT DIAGNOSTIC -->
+                <div id="stress-result-diagnostic" style="display:none;">
+                  <!-- Dynamic diagnostic summary -->
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: LAPORAN -->
+            <div id="tab-laporan" class="tab-content" style="display:none;">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Unduh & Cetak Laporan Keuangan</div>
+                  <div class="btn-group">
+                    <button class="btn btn-outline" onclick="triggerPrint()"><span class="material-symbols-outlined">print</span> Print</button>
+                    <button class="btn btn-outline" onclick="triggerExcel()"><span class="material-symbols-outlined">table_view</span> Ekspor Excel</button>
+                  </div>
+                </div>
+                
+                <!-- PRINTING PREPARATION AREA -->
+                <div id="report-print-area" class="table-responsive">
+                  <div class="print-header" style="margin-bottom: 20px; border-bottom: 2px solid #0F172A; padding-bottom: 10px; display: none;">
+                    <h2 style="margin: 0; font-size: 20px; font-weight: 800; color: #0F172A;">ZABIR FINANCE MANAGER PRO</h2>
+                    <p style="margin: 4px 0 0; font-size: 12px; color: #64748B;">Laporan Riwayat Transaksi Keuangan - Bulanan rill</p>
+                  </div>
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Tanggal</th>
+                        <th>Kategori</th>
+                        <th>Keterangan</th>
+                        <th>Jumlah</th>
+                      </tr>
+                    </thead>
+                    <tbody id="report-table-body">
+                      <!-- List all records -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: KALENDER TAGIHAN -->
+            <div id="tab-kalender" class="tab-content" style="display:none;">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Jadwal Pengingat & Tagihan Bulanan</div>
+                  <button class="btn btn-primary" onclick="openModal('modal-add-reminder')">
+                    <span class="material-symbols-outlined">notification_add</span> Tambah Pengingat
+                  </button>
+                </div>
+                <div class="calendar-grid" id="reminder-container">
+                  <!-- Dynamic reminder widgets -->
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: AI FINANCIAL COACH -->
+            <div id="tab-ai-coach" class="tab-content" style="display:none;">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Asisten Finansial AI Gemini Coach</div>
+                </div>
+                <div class="chat-container-box">
+                  <div class="chat-messages" id="chat-messages-area">
+                    <div class="message system">
+                      Halo Zabir! Saya adalah AI Financial Coach Anda yang ditenagai oleh kecerdasan buatan Gemini. Saya telah memetakan kondisi keuangan Anda. <br><br>
+                      <strong>Mau analisis kondisi keuangan komprehensif sekarang?</strong> Silakan ketik pertanyaan Anda atau klik tombol analisis cepat di bawah.
+                    </div>
+                  </div>
+                  <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chat-input-field" placeholder="Tanyakan strategi melunasi hutang Mandiri..." onkeypress="handleChatKeyPress(event)">
+                    <button class="btn btn-primary" onclick="sendMessage()">Kirim</button>
+                    <button class="btn btn-outline" onclick="triggerAiAnalysis()">Analisis Cepat AI</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: PENGATURAN -->
+            <div id="tab-pengaturan" class="tab-content" style="display:none;">
+              <div class="panel" style="max-width: 600px;">
+                <div class="panel-header">
+                  <div class="panel-title">Pengaturan Akun & Finansial</div>
+                </div>
+                <form onsubmit="saveSettings(event)">
+                  <div class="form-group">
+                    <label class="form-label">Nama Pengguna</label>
+                    <input type="text" class="form-input" id="sett-name" value="Zabir">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Target Dana Darurat (IDR)</label>
+                    <input type="number" class="form-input" id="sett-em-target" value="10000000">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Gemini API Key</label>
+                    <input type="password" class="form-input" id="sett-gemini-key" placeholder="Masukkan Gemini API Key Anda">
+                    <span class="material-symbols-outlined password-toggle" onclick="togglePassword('sett-gemini-key')">visibility</span>
+                    <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Kunci API disimpan dengan aman di browser lokal Anda untuk ditenagai AI Coach secara langsung.</p>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Ganti Password</label>
+                    <input type="password" class="form-input" id="sett-pass" placeholder="Masukkan password baru">
+                  </div>
+                  <div style="display: flex; gap: 12px; margin-top: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Simpan Perubahan</button>
+                    <button type="button" class="btn btn-outline" style="color: var(--danger); border-color: var(--danger);" onclick="triggerResetDatabase()">Reset Semua Data</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+          </main>
+
+          <!-- MOBILE BOTTOM NAV -->
+          <nav class="mobile-nav">
+            <div class="mobile-nav-item active" onclick="switchTab('dashboard')" id="m-nav-dashboard">
+              <span class="material-symbols-outlined">dashboard</span>
+              <span>Dashboard</span>
+            </div>
+            <div class="mobile-nav-item" onclick="switchTab('pribadi')" id="m-nav-pribadi">
+              <span class="material-symbols-outlined">person</span>
+              <span>Pribadi</span>
+            </div>
+            <div class="mobile-nav-item" onclick="switchTab('bakso')" id="m-nav-bakso">
+              <span class="material-symbols-outlined">restaurant</span>
+              <span>Bakso</span>
+            </div>
+            <div class="mobile-nav-item" onclick="switchTab('hutang')" id="m-nav-hutang">
+              <span class="material-symbols-outlined">credit_card</span>
+              <span>Hutang</span>
+            </div>
+            <div class="mobile-nav-item" onclick="switchTab('ai-coach')" id="m-nav-ai-coach">
+              <span class="material-symbols-outlined">psychology</span>
+              <span>Coach AI</span>
+            </div>
+          </nav>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL: ADD/EDIT TRANSAKSI -->
+  <div class="modal-overlay" id="modal-add-transaksi">
+    <div class="modal-content">
+      <span class="material-symbols-outlined modal-close" onclick="closeModal('modal-add-transaksi')">close</span>
+      <div class="modal-header">
+        <h3 class="modal-title" id="tx-modal-title">Catat Transaksi Keuangan</h3>
+      </div>
+      <form onsubmit="handleSaveTransaksi(event)">
+        <input type="hidden" id="tx-edit-index" value="">
+        <div class="form-group">
+          <label class="form-label">Jenis</label>
+          <select id="tx-type" class="form-input" onchange="updateKategoriDropdown()">
+            <option value="Pendapatan">Pendapatan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kategori</label>
+          <select id="tx-category" class="form-input">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Keterangan / Deskripsi</label>
+          <input type="text" id="tx-desc" class="form-input" required placeholder="Contoh: Belanja Bulanan">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jumlah (IDR)</label>
+          <input type="number" id="tx-amount" class="form-input" required placeholder="Contoh: 150000">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%" id="tx-modal-submit">Simpan Catatan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD/EDIT BAKSO SALES -->
+  <div class="modal-overlay" id="modal-add-bakso">
+    <div class="modal-content" style="max-height: 90vh; overflow-y: auto;">
+      <span class="material-symbols-outlined modal-close" onclick="closeModal('modal-add-bakso')">close</span>
+      <div class="modal-header">
+        <h3 class="modal-title" id="bk-modal-title">Catat Penjualan Usaha Bakso</h3>
+      </div>
+      <form onsubmit="handleSaveBakso(event)">
+        <input type="hidden" id="bk-edit-index" value="">
+        <div class="form-group">
+          <label class="form-label">Hari</label>
+          <select id="bk-day" class="form-input">
+            <option value="Senin">Senin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Kamis">Kamis</option>
+            <option value="Jumat">Jumat</option>
+            <option value="Sabtu">Sabtu</option>
+            <option value="Minggu">Minggu</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal</label>
+          <input type="date" id="bk-date" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pendapatan QRIS (IDR)</label>
+          <input type="number" id="bk-qris" class="form-input" required placeholder="Contoh: 300000" value="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pendapatan Tunai (IDR)</label>
+          <input type="number" id="bk-cash" class="form-input" required placeholder="Contoh: 350000" value="0">
+        </div>
+        
+        <div class="form-group" style="background-color: rgba(37, 99, 235, 0.03); padding: 14px; border-radius: var(--radius-md); border: 1px dashed var(--secondary); margin-bottom: 16px;">
+          <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.4;">
+            💡 <em>Catatan: Jika hari ini Anda tidak mengeluarkan modal belanja bahan atau modal produksi harian, Anda cukup mengisi angka <strong>0</strong>.</em>
+          </p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+              <label class="form-label" style="font-size: 10px;">Modal Produksi (IDR)</label>
+              <input type="number" id="bk-modal-prod" class="form-input" required placeholder="0 jika tidak ada" value="100000">
+            </div>
+            <div>
+              <label class="form-label" style="font-size: 10px;">Belanja Bahan (IDR)</label>
+              <input type="number" id="bk-modal-belanja" class="form-input" required placeholder="0 jika tidak ada" value="150000">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Pengeluaran Lain Usaha (IDR)</label>
+          <input type="number" id="bk-expense" class="form-input" required placeholder="Contoh: 50000" value="0">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Gaji Karyawan (IDR)</label>
+          <input type="number" id="bk-salary" class="form-input" required value="30000" readonly style="background-color: var(--background); cursor: not-allowed;" title="Gaji Karyawan bernilai tetap Rp 30.000">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%" id="bk-modal-submit">Simpan Data Usaha</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: UPDATE BAKSO STOCK -->
+  <div class="modal-overlay" id="modal-update-stock">
+    <div class="modal-content">
+      <span class="material-symbols-outlined modal-close" onclick="closeModal('modal-update-stock')">close</span>
+      <div class="modal-header">
+        <h3 class="modal-title">Update Total Nilai Stok Bahan</h3>
+      </div>
+      <form onsubmit="handleSaveStock(event)">
+        <div class="form-group">
+          <label class="form-label">Total Nilai Stok Saat Ini (Rupiah)</label>
+          <input type="number" id="bk-new-stock" class="form-input" required placeholder="Contoh: 1200000">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Nilai Stok</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT BUDGET PLANNER -->
+  <div class="modal-overlay" id="modal-edit-budget">
+    <div class="modal-content">
+      <span class="material-symbols-outlined modal-close" onclick="closeModal('modal-edit-budget')">close</span>
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Alokasi & Penggunaan Budget</h3>
+      </div>
+      <form onsubmit="handleSaveBudget(event)">
+        <input type="hidden" id="bg-edit-index" value="">
+        <div class="form-group">
+          <label class="form-label">Nama Kategori Anggaran</label>
+          <input type="text" id="bg-name" class="form-input" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Alokasi Target (IDR)</label>
+          <input type="number" id="bg-target" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Penggunaan Riil (IDR)</label>
+          <input type="number" id="bg-riil" class="form-input" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Simpan Perubahan Budget</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD/EDIT REMINDER -->
+  <div class="modal-overlay" id="modal-add-reminder">
+    <div class="modal-content">
+      <span class="material-symbols-outlined modal-close" onclick="closeModal('modal-add-reminder')">close</span>
+      <div class="modal-header">
+        <h3 class="modal-title" id="rem-modal-title">Tambah Jadwal Tagihan / Pengingat</h3>
+      </div>
+      <form onsubmit="handleSaveReminder(event)">
+        <input type="hidden" id="rem-edit-id" value="">
+        <div class="form-group">
+          <label class="form-label">Tanggal Jatuh Tempo Bulanan</label>
+          <input type="number" id="rem-date" class="form-input" required min="1" max="31" placeholder="Contoh: 15">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Tagihan / Pengingat</label>
+          <input type="text" id="rem-name" class="form-input" required placeholder="Contoh: Pembayaran Indihome">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipe Aliran Dana</label>
+          <select id="rem-type" class="form-input">
+            <option value="Tagihan">Tagihan (Outflow)</option>
+            <option value="Pendapatan">Pendapatan (Inflow)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Perkiraan Jumlah (IDR)</label>
+          <input type="number" id="rem-amount" class="form-input" required placeholder="Contoh: 350000">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%" id="rem-modal-submit">Simpan Jadwal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD/EDIT DEBT -->
+  <div class="modal-overlay" id="modal-add-debt">
+    <div class="modal-content">
+      <span class="material-symbols-outlined modal-close" onclick="closeModal('modal-add-debt')">close</span>
+      <div class="modal-header">
+        <h3 class="modal-title" id="dt-modal-title">Tambah Data Pinjaman / Hutang</h3>
+      </div>
+      <form onsubmit="handleSaveDebt(event)">
+        <input type="hidden" id="dt-edit-index" value="">
+        <div class="form-group">
+          <label class="form-label">Nama Pinjaman / Deskripsi</label>
+          <input type="text" id="dt-name" class="form-input" required placeholder="Contoh: Mandiri 3">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bank / Pemberi Pinjaman</label>
+          <input type="text" id="dt-bank" class="form-input" required placeholder="Contoh: Bank Mandiri">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sisa Hutang Pokok (IDR)</label>
+          <input type="number" id="dt-sisa" class="form-input" required placeholder="Contoh: 15000000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cicilan Bulanan (IDR)</label>
+          <input type="number" id="dt-cicilan" class="form-input" required placeholder="Contoh: 500000">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bunga per Tahun (%)</label>
+          <input type="text" id="dt-bunga" class="form-input" required placeholder="Contoh: 8.5%">
+        </div>
+        <button type="submit" class="btn btn-danger" style="width:100%" id="dt-modal-submit">Simpan Hutang</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOM CONFIRMATION DIALOG -->
+  <div class="modal-overlay" id="modal-confirm">
+    <div class="modal-content" style="max-width: 400px; text-align: center;">
+      <span class="material-symbols-outlined" style="font-size: 48px; color: var(--danger); margin-bottom: 12px;">warning</span>
+      <h3 class="modal-title" id="confirm-title" style="margin-bottom: 8px;">Konfirmasi</h3>
+      <p id="confirm-message" style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">Apakah Anda yakin ingin melakukan tindakan ini?</p>
+      <div style="display: flex; gap: 12px;">
+        <button class="btn btn-outline" style="flex: 1;" onclick="closeModal('modal-confirm')">Batal</button>
+        <button class="btn btn-danger" style="flex: 1;" id="confirm-action-btn">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC IN JAVASCRIPT -->
+  <script>
+    // 1. CONFIGURATION BLOCK
+    const APP_CONFIG = {
+      IS_PREVIEW: true,
+      GAS_URL: "", // Isikan URL web app Google Apps Script Anda di sini
+      VERSION: "1.1.0"
+    };
+
+    const apiKey = "";
+
+    // Global Chart Instances
+    let mainFlowChartInstance = null;
+    let expenseAllocationChartInstance = null;
+
+    // 2. RUNTIME AND PREVIEW DETECTORS
+    function isGasUrlValid() {
+      return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/.test(APP_CONFIG.GAS_URL || "");
+    }
+
+    function isGasUrlPlaceholder() {
+      return !APP_CONFIG.GAS_URL || APP_CONFIG.GAS_URL.includes("URL_DEPLOY_GAS_ANDA_DISINI") || APP_CONFIG.GAS_URL.trim() === "";
+    }
+
+    function isBloggerRuntime() {
+      const host = window.location.hostname || "";
+      return host.includes("blogspot.") || host.includes("blogger.") || (
+        host !== "localhost" && host !== "127.0.0.1" && !host.includes("gemini") && !host.includes("aistudio") &&
+        window.location.protocol !== "file:" && window.location.protocol !== "blob:"
+      );
+    }
+
+    function isCanvasOrLocalPreview() {
+      const host = window.location.hostname || "";
+      return host === "localhost" || host === "127.0.0.1" || host.includes("gemini") || host.includes("aistudio") ||
+        window.location.protocol === "file:" || window.location.protocol === "blob:";
+    }
+
+    const APP_MODE = {
+      isPreview: APP_CONFIG.IS_PREVIEW === true && isGasUrlPlaceholder() && isCanvasOrLocalPreview(),
+      isProduction: isBloggerRuntime() || isGasUrlValid() || APP_CONFIG.IS_PREVIEW === false
+    };
+
+    const SHOW_DEMO_UI = APP_MODE.isPreview && !APP_MODE.isProduction;
+
+    // 3. IN-MEMORY DEFAULT DATABASE
+    const DEFAULT_DB = {
+      user: {
+        name: "Zabir",
+        role: "Super Admin",
+        targetEmergencyFund: 10000000,
+        targetDebtFree: 274300000,
+        geminiApiKey: ""
+      },
+      transactions: [
+        { id: "tx-1", date: "2026-07-01", type: "Pendapatan", category: "Gaji", desc: "Gaji Bulanan Utama", amount: 4300000 },
+        { id: "tx-2", date: "2026-07-10", type: "Pendapatan", category: "Tukin", desc: "Tukin Kinerja", amount: 1600000 },
+        { id: "tx-3", date: "2026-07-15", type: "Pendapatan", category: "Lauk Pauk", desc: "Uang Makan Lauk Pauk", amount: 500000 },
+        { id: "tx-4", date: "2026-07-05", type: "Pendapatan", category: "Laba Usaha", desc: "Laba Bersih Usaha Bakso (Rabu, 2026-07-08)", amount: 395000 },
+        { id: "tx-5", date: "2026-07-02", type: "Pengeluaran", category: "Belanja", desc: "Belanja Mingguan Keluarga", amount: 2100000 },
+        { id: "tx-6", date: "2026-07-03", type: "Pengeluaran", category: "Kendaraan", desc: "Bensin & Servis Motor", amount: 700000 },
+        { id: "tx-7", date: "2026-07-04", type: "Pengeluaran", category: "Jajan", desc: "Konsumsi Harian Jajan", amount: 500000 },
+        { id: "tx-8", date: "2026-07-05", type: "Pengeluaran", category: "Internet", desc: "Paket Data & Wi-Fi", amount: 350000 },
+        { id: "tx-9", date: "2026-07-06", type: "Pengeluaran", category: "Listrik", desc: "Token Listrik Rumah", amount: 300000 },
+        { id: "tx-10", date: "2026-07-07", type: "Pengeluaran", category: "Gas", desc: "Refill Gas LPG 3Kg", amount: 120000 },
+        { id: "tx-11", date: "2026-07-08", type: "Pengeluaran", category: "Orang Tua", desc: "Transfer Bulanan Orang Tua", amount: 250000 }
+      ],
+      debts: [
+        { id: "dt-1", name: "Mandiri 1", bank: "Bank Mandiri", sisa: 149000000, original: 200000000, cicilan: 1650000, bunga: "8.24% per tahun", status: "Belum Lunas", progress: 25 },
+        { id: "dt-2", name: "Mandiri 2", bank: "Bank Mandiri", sisa: 14300000, original: 30000000, cicilan: 750000, bunga: "9.25% per tahun", status: "Belum Lunas", progress: 52 },
+        { id: "dt-3", name: "BTN", bank: "Bank BTN", sisa: 105000000, original: 150000000, cicilan: 1200000, bunga: "5.00% per tahun", status: "Belum Lunas", progress: 30 },
+        { id: "dt-4", name: "Kredivo", bank: "Kredivo Finance", sisa: 6000000, original: 10000000, cicilan: 568000, bunga: "35.4% per tahun", status: "Belum Lunas", progress: 40 }
+      ],
+      baksoSales: [
+        { id: "bk-1", day: "Rabu", date: "2026-07-08", qris: 300000, cash: 375000, expense: 50000, modalProd: 100000, modalBelanja: 150000, salary: 30000, omzet: 675000, totalExpense: 330000, laba: 345000 },
+        { id: "bk-2", day: "Kamis", date: "2026-07-09", qris: 400000, cash: 380000, expense: 20000, modalProd: 0, modalBelanja: 0, salary: 30000, omzet: 780000, totalExpense: 50000, laba: 730000 }
+      ],
+      baksoStock: 1500000, 
+      budget: [
+        { name: "Kebutuhan Pokok", target: 2100000, riil: 2100000 },
+        { name: "Cicilan Mandiri + BTN + Kredivo", target: 4168000, riil: 4168000 },
+        { name: "Dana Darurat / Investasi", target: 1000000, riil: 500000 },
+        { name: "Transportasi", target: 700000, riil: 700000 },
+        { name: "Gaya Hidup / Jajan", target: 500000, riil: 500000 }
+      ],
+      reminders: [
+        { id: "rem-1", date: 1, name: "Penerimaan Gaji Masuk", type: "Pendapatan", amount: 4300000 },
+        { id: "rem-2", date: 7, name: "Pembayaran Cicilan BTN", type: "Tagihan", amount: 1200000 },
+        { id: "rem-3", date: 10, name: "Penerimaan Tukin", type: "Pendapatan", amount: 1600000 },
+        { id: "rem-4", date: 15, name: "Penerimaan Uang Lauk Pauk", type: "Pendapatan", amount: 500000 }
+      ]
+    };
+
+    let DUMMY_DB = JSON.parse(localStorage.getItem("ZABIR_FINANCE_DB")) || JSON.parse(JSON.stringify(DEFAULT_DB));
+
+    // SINKRONISASI CLOUD OTOMATIS KE GOOGLE SHEETS
+    async function syncToGAS() {
+      if (isGasUrlPlaceholder() || !isGasUrlValid()) {
+        return;
+      }
+
+      showToast("Menyinkronkan data ke Cloud...", "info");
+
+      try {
+        const payload = {
+          action: "syncAll",
+          data: DUMMY_DB
+        };
+
+        const response = await fetch(APP_CONFIG.GAS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        showToast("Database Google Sheets diperbarui!", "success");
+      } catch (error) {
+        console.error("Gagal sinkronisasi awan:", error);
+        showToast("Sinkronisasi cloud gagal. Data disimpan lokal.", "warning");
+      }
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem("ZABIR_FINANCE_DB", JSON.stringify(DUMMY_DB));
+      syncToGAS();
+    }
+
+    // PEMUATAN DATA RILL DARI GOOGLE SHEETS CLOUD
+    async function loadFromGAS() {
+      if (isGasUrlPlaceholder() || !isGasUrlValid()) return;
+
+      showToast("Mengunduh data terbaru dari Google Sheets...", "info");
+      try {
+        const response = await fetch(APP_CONFIG.GAS_URL);
+        const result = await response.json();
+        
+        if (result.status === "success" && result.data) {
+          DUMMY_DB = result.data;
+          localStorage.setItem("ZABIR_FINANCE_DB", JSON.stringify(DUMMY_DB));
+          recalculateAndRender();
+          showToast("Data rill cloud Google Sheets disinkronkan!", "success");
+        }
+      } catch (error) {
+        console.error("Gagal mengambil data GAS:", error);
+        showToast("Koneksi cloud gagal. Menggunakan penyimpanan offline.", "warning");
+      }
+    }
+
+    // Custom Confirmation Dialog Handlers
+    let confirmCallback = null;
+    function showConfirmModal(title, message, callback) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = callback;
+      openModal('modal-confirm');
+    }
+
+    document.getElementById('confirm-action-btn').addEventListener('click', () => {
+      if (confirmCallback) confirmCallback();
+      closeModal('modal-confirm');
+    });
+
+    // BOOTSTRAP DEMO SCREEN REMOVAL / INJECTION
+    function renderDemoOnlyUI() {
+      if (!SHOW_DEMO_UI) return "";
+      return [
+        "<div class='demo-panel-container' data-demo-only='true'>",
+        "  <div class='demo-title'>",
+        "    <span class='material-symbols-outlined'>shield_person</span>",
+        "    <span>Demo Login Sandbox</span>",
+        "  </div>",
+        "  <p style='margin-bottom:10px; color:var(--text-muted);'>Gunakan kredensial pengujian berikut untuk masuk ke preview interaktif:</p>",
+        "  <div class='demo-credentials'>",
+        "    <span><strong>User:</strong> admin / admin123</span>",
+        "    <button type='button' class='demo-btn' onclick='autoFillDemo()'>Autofill</button>",
+        "  </div>",
+        "</div>"
+      ].join("");
+    }
+
+    function removeDemoUIForProduction() {
+      if (SHOW_DEMO_UI) return;
+      document.querySelectorAll("[data-demo-only='true'], .demo-only, #demo-panel, #demo-account")
+        .forEach(function(el) {
+          el.remove();
+        });
+    }
+
+    function autoFillDemo() {
+      document.getElementById('login-username').value = "admin";
+      document.getElementById('login-password').value = "admin123";
+      showToast("Kredensial demo diisi otomatis!", "info");
+    }
+
+    // TOAST NOTIFICATION UTILITY
+    function showToast(message, type = "success") {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      
+      let icon = "check_circle";
+      if (type === "error") {
+        icon = "error";
+        toast.style.borderLeft = "4px solid var(--danger)";
+      } else if (type === "warning") {
+        icon = "warning";
+        toast.style.borderLeft = "4px solid var(--warning)";
+      } else if (type === "info") {
+        icon = "info";
+        toast.style.borderLeft = "4px solid var(--secondary)";
+      } else {
+        toast.style.borderLeft = "4px solid var(--success)";
+      }
+
+      toast.innerHTML = `
+        <span class="material-symbols-outlined">${icon}</span>
+        <span>${message}</span>
+      `;
+      
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add('active'), 50);
+      
+      setTimeout(() => {
+        toast.classList.remove('active');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // VIEW NAVIGATION (TAB SYSTEM)
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      const targetTab = document.getElementById(`tab-${tabId}`);
+      if (targetTab) targetTab.style.display = 'block';
+
+      document.querySelectorAll('.menu-link').forEach(el => el.classList.remove('active'));
+      const links = document.querySelectorAll('.menu-link');
+      links.forEach(l => {
+        if (l.getAttribute('onclick') && l.getAttribute('onclick').includes(tabId)) {
+          l.classList.add('active');
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-item').forEach(el => el.classList.remove('active'));
+      const activeMobileNav = document.getElementById(`m-nav-${tabId}`);
+      if (activeMobileNav) activeMobileNav.classList.add('active');
+
+      const pageTitleMap = {
+        'dashboard': 'Dashboard',
+        'pribadi': 'Keuangan Pribadi',
+        'bakso': 'Usaha Bakso',
+        'hutang': 'Manajemen Hutang',
+        'cashflow': 'Cash Flow',
+        'budget': 'Budget Planner',
+        'darurat': 'Dana Darurat',
+        'score': 'Financial Health Score',
+        'laporan': 'Laporan Keuangan',
+        'kalender': 'Kalender Tagihan',
+        'ai-coach': 'AI Financial Coach',
+        'pengaturan': 'Pengaturan Finansial'
+      };
+      document.getElementById('current-page-title').textContent = pageTitleMap[tabId] || 'Aplikasi';
+      
+      if (window.innerWidth <= 1024) {
+        document.querySelector('.sidebar').style.display = 'none';
+      }
+    }
+
+    function toggleMobileMenu() {
+      const sidebar = document.querySelector('.sidebar');
+      if (sidebar.style.display === 'flex') {
+        sidebar.style.display = 'none';
+      } else {
+        sidebar.style.display = 'flex';
+        sidebar.style.position = 'fixed';
+        sidebar.style.height = '100vh';
+      }
+    }
+
+    function togglePassword(inputId) {
+      const input = document.getElementById(inputId);
+      const icon = input.nextElementSibling;
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    // REALTIME CLOCK SYSTEM
+    function updateClock() {
+      const now = new Date();
+      const options = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+      const timeStr = now.toLocaleDateString('id-ID', options);
+      const clockEl = document.getElementById('live-time');
+      if (clockEl) clockEl.textContent = timeStr;
+    }
+    setInterval(updateClock, 1000);
+
+    // THEME TOGGLER (DARK/LIGHT)
+    function toggleTheme() {
+      const html = document.documentElement;
+      const themeIcon = document.getElementById('theme-icon');
+      if (html.getAttribute('data-theme') === 'light') {
+        html.setAttribute('data-theme', 'dark');
+        themeIcon.textContent = 'light_mode';
+        showToast("Mode gelap aktif", "info");
+      } else {
+        html.setAttribute('data-theme', 'light');
+        themeIcon.textContent = 'dark_mode';
+        showToast("Mode terang aktif", "info");
+      }
+    }
+
+    // SECURITY & SESSION CONTROL
+    function handleLogin(event) {
+      event.preventDefault();
+      const user = document.getElementById('login-username').value;
+      const pass = document.getElementById('login-password').value;
+
+      if (user === "admin" && pass === "admin123") {
+        document.getElementById('screen-login').classList.remove('active');
+        document.getElementById('screen-app').classList.add('active');
+        showToast("Masuk berhasil! Selamat datang Zabir.");
+        recalculateAndRender();
+        loadFromGAS();
+      } else {
+        showToast("Username atau Password salah!", "error");
+      }
+    }
+
+    function handleLogout() {
+      document.getElementById('screen-app').classList.remove('active');
+      document.getElementById('screen-login').classList.add('active');
+      showToast("Berhasil keluar akun.");
+    }
+
+    // CALCULATION SYSTEM (REAL-TIME ENGINE)
+    function recalculateAndRender() {
+      let totalIncome = 0;
+      let totalExpense = 0;
+      
+      DUMMY_DB.transactions.forEach(t => {
+        if (t.type === "Pendapatan") totalIncome += t.amount;
+        if (t.type === "Pengeluaran") totalExpense += t.amount;
+      });
+
+      let totalCicilan = 0;
+      DUMMY_DB.debts.forEach(d => {
+        if (d.status !== "Lunas") {
+          totalCicilan += d.cicilan;
+        }
+      });
+      totalExpense += totalCicilan;
+
+      const cashFlow = totalIncome - totalExpense;
+
+      let currentEmFund = 3500000;
+      DUMMY_DB.transactions.forEach(t => {
+        if (t.category === "Dana Darurat") {
+          currentEmFund += t.amount;
+        }
+      });
+
+      const targetEmFund = DUMMY_DB.user.targetEmergencyFund || 10000000;
+      const emPercent = Math.min(100, Math.round((currentEmFund / targetEmFund) * 100));
+
+      const dsr = totalIncome > 0 ? Math.round((totalCicilan / totalIncome) * 100) : 0;
+      const savings = cashFlow > 0 ? cashFlow : 0;
+      const savingRatio = totalIncome > 0 ? Math.round((savings / totalIncome) * 100) : 0;
+
+      // Health Score Formula
+      let score = 100;
+      if (dsr > 35) score -= (dsr - 35);
+      if (savingRatio < 10) score -= 15;
+      if (emPercent < 50) score -= 15;
+      if (cashFlow < 0) score -= 20;
+      score = Math.max(0, Math.min(100, score));
+
+      let scoreCategory = "DARURAT";
+      let scoreClass = "score-darurat";
+      if (score >= 40 && score <= 59) { scoreCategory = "WASPADA"; scoreClass = "score-waspada"; }
+      else if (score >= 60 && score <= 79) { scoreCategory = "STABIL"; scoreClass = "score-stabil"; }
+      else if (score >= 80) { scoreCategory = "SEHAT"; scoreClass = "score-sehat"; }
+
+      const emergencyBanner = document.getElementById('critical-emergency-banner');
+      if (cashFlow < 500000) {
+        emergencyBanner.classList.add('active');
+      } else {
+        emergencyBanner.classList.remove('active');
+      }
+
+      document.getElementById('dash-score-val').textContent = score;
+      const scoreBadge = document.getElementById('dash-score-badge');
+      scoreBadge.textContent = scoreCategory;
+      scoreBadge.className = `score-badge ${scoreClass}`;
+
+      document.getElementById('score-page-value').textContent = score;
+      const scorePageBadge = document.getElementById('score-page-badge');
+      scorePageBadge.textContent = scoreCategory;
+      scorePageBadge.className = `score-badge ${scoreClass}`;
+
+      document.getElementById('dash-income-val').textContent = formatIDR(totalIncome);
+      document.getElementById('dash-expense-val').textContent = formatIDR(totalExpense);
+      document.getElementById('dash-emergency-val').textContent = formatIDR(currentEmFund);
+
+      document.getElementById('emergency-progress-percent').textContent = `${emPercent}%`;
+      document.getElementById('emergency-progress-fill').style.width = `${emPercent}%`;
+      document.getElementById('emergency-current-txt').textContent = `Terisi: ${formatIDR(currentEmFund)}`;
+      document.getElementById('emergency-target-txt').textContent = `Target: ${formatIDR(targetEmFund)}`;
+
+      document.getElementById('cf-masuk').textContent = formatIDR(totalIncome);
+      document.getElementById('cf-keluar').textContent = formatIDR(totalExpense);
+
+      renderRecentTransactions();
+      renderPribadiTransactions();
+      renderBaksoTable();
+      renderDebtTable();
+      renderCashflowSummary();
+      renderBudgetPlanner();
+      renderReportTable();
+      renderReminders();
+      
+      renderFlowChartJs(totalIncome, totalExpense, totalCicilan);
+      renderExpenseAllocationChartJs();
+      
+      renderDashboardChartExplanation(totalIncome, totalExpense, totalCicilan, dsr);
+      renderCashflowConclusion(cashFlow, savingRatio, dsr);
+      renderEmergencyFundSafetyStatus(currentEmFund, totalExpense);
+      renderFinancialHealthDetailedBreakdown(dsr, savingRatio, currentEmFund, totalExpense);
+    }
+
+    function formatIDR(number) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(number);
+    }
+
+    // RENDERING LOGICS
+    function renderRecentTransactions() {
+      const container = document.getElementById('dash-recent-transactions');
+      container.innerHTML = "";
+      const recent = DUMMY_DB.transactions.slice(-5).reverse();
+      
+      recent.forEach(t => {
+        const typeClass = t.type === "Pendapatan" ? "badge-success" : "badge-danger";
+        container.innerHTML += `
+          <tr>
+            <td>${t.date}</td>
+            <td><span class="badge ${typeClass}">${t.category}</span></td>
+            <td>${t.desc}</td>
+            <td>${t.type}</td>
+            <td style="font-weight: 700;">${formatIDR(t.amount)}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderPribadiTransactions() {
+      const incomeContainer = document.getElementById('pribadi-income-cards');
+      const expenseContainer = document.getElementById('pribadi-expense-cards');
+      
+      incomeContainer.innerHTML = "";
+      expenseContainer.innerHTML = "";
+
+      const grouped = {
+        Pendapatan: {},
+        Pengeluaran: {}
+      };
+
+      DUMMY_DB.transactions.forEach((t, index) => {
+        if (!grouped[t.type][t.category]) {
+          grouped[t.type][t.category] = [];
+        }
+        grouped[t.type][t.category].push({ ...t, dbIndex: index });
+      });
+
+      function buildCategoryCards(type, container) {
+        const categories = grouped[type];
+        const categoryList = Object.keys(categories);
+
+        if (categoryList.length === 0) {
+          container.innerHTML = `
+            <div style="grid-column: 1/-1; text-align: center; padding: 40px 20px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: var(--radius-lg);">
+              <span class="material-symbols-outlined" style="font-size:32px; margin-bottom:8px; opacity: 0.5;">folder_open</span>
+              <p>Belum ada rincian data ${type === "Pendapatan" ? "pemasukan" : "pengeluaran"}.</p>
+            </div>
+          `;
+          return;
+        }
+
+        categoryList.forEach(category => {
+          const items = categories[category];
+          const totalCategorySum = items.reduce((sum, item) => sum + item.amount, 0);
+          
+          let listHtml = "";
+          items.forEach(item => {
+            listHtml += `
+              <div class="category-item-row">
+                <div class="item-row-info">
+                  <span class="item-row-desc">${item.desc}</span>
+                  <span class="item-row-date">${item.date}</span>
+                </div>
+                <div class="item-row-actions">
+                  <span class="item-row-amount">${formatIDR(item.amount)}</span>
+                  <button class="btn-edit-row" onclick="editTransaction(${item.dbIndex})" title="Edit">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+                  </button>
+                  <button class="btn-delete-row" onclick="deleteTransaction(${item.dbIndex})" title="Hapus">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+
+          const indicatorColor = type === "Pendapatan" ? "var(--success)" : "var(--danger)";
+          const badgeClass = type === "Pendapatan" ? "badge-success" : "badge-danger";
+
+          container.innerHTML += `
+            <div class="category-card" style="border-top: 4px solid ${indicatorColor}">
+              <div class="category-card-header">
+                <div class="category-card-title">
+                  <span class="badge ${badgeClass}">${category}</span>
+                </div>
+                <div class="category-card-total" style="color: ${indicatorColor}">
+                  ${formatIDR(totalCategorySum)}
+                </div>
+              </div>
+              <div class="category-item-list">
+                ${listHtml}
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      buildCategoryCards("Pendapatan", incomeContainer);
+      buildCategoryCards("Pengeluaran", expenseContainer);
+    }
+
+    function renderBaksoTable() {
+      const container = document.getElementById('bakso-table-body');
+      container.innerHTML = "";
+      
+      let totalOmzet = 0;
+      let totalExpenseSum = 0;
+      let totalLaba = 0;
+
+      DUMMY_DB.baksoSales.forEach((b, index) => {
+        totalOmzet += b.omzet;
+        totalExpenseSum += b.totalExpense;
+        totalLaba += b.laba;
+
+        container.innerHTML += `
+          <tr>
+            <td><strong>${b.day}</strong>, ${b.date}</td>
+            <td>${formatIDR(b.qris)}</td>
+            <td>${formatIDR(b.cash)}</td>
+            <td style="font-weight:700; color:var(--success);">${formatIDR(b.omzet)}</td>
+            <td>${formatIDR(b.modalProd || 0)}</td>
+            <td>${formatIDR(b.modalBelanja || 0)}</td>
+            <td>${formatIDR(b.expense || 0)}</td>
+            <td>${formatIDR(b.salary || 30000)}</td>
+            <td style="font-weight:600; color:var(--danger);">${formatIDR(b.totalExpense)}</td>
+            <td style="font-weight:800; color:var(--secondary);">${formatIDR(b.laba)}</td>
+            <td>
+              <div style="display:flex; gap: 8px;">
+                <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="editBakso(${index})">Edit</button>
+                <button class="btn btn-outline" style="padding:4px 8px; font-size:11px; color: var(--danger);" onclick="deleteBakso(${index})">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+
+      document.getElementById('bakso-total-omzet').textContent = formatIDR(totalOmzet);
+      document.getElementById('bakso-total-modal').textContent = formatIDR(totalExpenseSum); 
+      document.getElementById('bakso-total-laba').textContent = formatIDR(totalLaba);
+
+      const currentStock = DUMMY_DB.baksoStock || 0;
+      document.getElementById('bakso-total-stock').textContent = formatIDR(currentStock);
+      
+      const difference = totalOmzet - currentStock;
+      const diffEl = document.getElementById('bakso-stock-difference');
+      diffEl.textContent = formatIDR(difference);
+      
+      const diffMeta = document.getElementById('bakso-stock-diff-meta');
+      if (difference >= 0) {
+        diffEl.style.color = "var(--success)";
+        diffMeta.textContent = "Surplus: Pendapatan Anda berhasil melebihi total modal nilai stok.";
+      } else {
+        diffEl.style.color = "var(--danger)";
+        diffMeta.textContent = "Defisit: Total omzet belum mengimbangi sisa nilai stok terikat.";
+      }
+    }
+
+    function renderDebtTable() {
+      const container = document.getElementById('debt-table-body');
+      container.innerHTML = "";
+      
+      DUMMY_DB.debts.forEach((d, index) => {
+        let statusClass = "badge-danger";
+        if (d.status === "Lunas") statusClass = "badge-success";
+        
+        container.innerHTML += `
+          <tr>
+            <td><strong>${d.name}</strong></td>
+            <td>${d.bank}</td>
+            <td style="font-weight:700;">${formatIDR(d.sisa)}</td>
+            <td>${formatIDR(d.cicilan)}</td>
+            <td>${d.bunga}</td>
+            <td><span class="badge ${statusClass}">${d.status}</span></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="budget-progress-bar" style="width:100px;"><div class="budget-progress-fill" style="width:${d.progress}%"></div></div>
+                <span style="font-size:11px;">${d.progress}%</span>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex; gap: 4px; flex-direction:column;">
+                <button class="btn btn-success" style="padding:4px 8px; font-size:10px; font-weight:700;" onclick="payMonthlyInstallment(${index})">Bayar Cicilan</button>
+                <div style="display:flex; gap: 4px;">
+                  <button class="btn btn-outline" style="padding:4px 8px; font-size:10px; flex: 1;" onclick="editDebt(${index})">Edit</button>
+                  <button class="btn btn-outline" style="padding:4px 8px; font-size:10px; flex: 1;" onclick="markDebtLunas(${index})">Set Lunas</button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderCashflowSummary() {
+      const container = document.getElementById('cashflow-summary-body');
+      container.innerHTML = "";
+      
+      const categories = {};
+      DUMMY_DB.transactions.forEach(t => {
+        categories[t.category] = (categories[t.category] || 0) + t.amount;
+      });
+
+      let totalIn = 0;
+      DUMMY_DB.transactions.forEach(t => { if(t.type === "Pendapatan") totalIn += t.amount; });
+
+      for (let cat in categories) {
+        const amt = categories[cat];
+        const pct = totalIn > 0 ? Math.round((amt / totalIn) * 100) : 0;
+        
+        container.innerHTML += `
+          <tr>
+            <td><strong>${cat}</strong></td>
+            <td>Ringkasan Kas</td>
+            <td>${formatIDR(amt)}</td>
+            <td>${pct}%</td>
+          </tr>
+        `;
+      }
+    }
+
+    function renderBudgetPlanner() {
+      const container = document.getElementById('budget-planner-body');
+      container.innerHTML = "";
+      
+      DUMMY_DB.budget.forEach((b, index) => {
+        const diff = b.target - b.riil;
+        const statusText = diff >= 0 ? `Sisa ${formatIDR(diff)}` : `Over Budget ${formatIDR(Math.abs(diff))}`;
+        const statusClass = diff >= 0 ? "badge-success" : "badge-danger";
+
+        container.innerHTML += `
+          <tr>
+            <td><strong>${b.name}</strong></td>
+            <td>${formatIDR(b.target)}</td>
+            <td>${formatIDR(b.riil)}</td>
+            <td><span class="badge ${statusClass}">${statusText}</span></td>
+            <td>
+              <button class="btn btn-outline" style="padding:4px 8px; font-size:11px;" onclick="editBudget(${index})">Edit</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderReminders() {
+      const container = document.getElementById('reminder-container');
+      container.innerHTML = "";
+
+      DUMMY_DB.reminders.forEach((r, index) => {
+        const typeClass = r.type === "Pendapatan" ? "badge-success" : "badge-danger";
+        const borderStyle = r.type === "Pendapatan" ? "border-left: 4px solid var(--success);" : "border-left: 4px solid var(--danger);";
+        container.innerHTML += `
+          <div class="calendar-card" style="${borderStyle}">
+            <div class="calendar-card-header">
+              <span>TANGGAL ${r.date}</span>
+              <div class="calendar-card-actions">
+                <button class="btn-edit-row" onclick="editReminder(${index})"><span class="material-symbols-outlined" style="font-size:16px;">edit</span></button>
+                <button class="btn-delete-row" onclick="deleteReminder(${index})"><span class="material-symbols-outlined" style="font-size:16px;">delete</span></button>
+              </div>
+            </div>
+            <h4 style="margin: 4px 0;">${r.name}</h4>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <span class="badge ${typeClass}">${r.type}</span>
+              <strong style="font-size:13px;">${formatIDR(r.amount)}</strong>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function renderReportTable() {
+      const container = document.getElementById('report-table-body');
+      container.innerHTML = "";
+      DUMMY_DB.transactions.forEach(t => {
+        container.innerHTML += `
+          <tr>
+            <td>${t.date}</td>
+            <td>${t.category}</td>
+            <td>${t.desc}</td>
+            <td>${formatIDR(t.amount)}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // HIGH QUALITY CHART JS IMPLEMENTATIONS
+    function renderFlowChartJs(income, expense, cicilan) {
+      const ctx = document.getElementById('mainFlowChartJs');
+      if (!ctx) return;
+
+      const isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+      const textColor = isDarkMode ? '#F8FAFC' : '#0F172A';
+      const gridColor = isDarkMode ? '#1E293B' : '#E2E8F0';
+
+      if (mainFlowChartInstance) {
+        mainFlowChartInstance.destroy();
+      }
+
+      mainFlowChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Inflow (Pendapatan)', 'Outflow (Pengeluaran)', 'Alokasi Cicilan'],
+          datasets: [{
+            label: 'Arus Kas Bulan Ini',
+            data: [income, expense, cicilan],
+            backgroundColor: [
+              'rgba(22, 163, 74, 0.8)',  // Emerald for income
+              'rgba(220, 38, 38, 0.8)',  // Red for expenses
+              'rgba(245, 158, 11, 0.8)'   // Amber for debts
+            ],
+            borderColor: [
+              '#16A34A',
+              '#DC2626',
+              '#F59E0B'
+            ],
+            borderWidth: 1.5,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return formatIDR(context.raw);
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              grid: { color: gridColor },
+              ticks: {
+                color: textColor,
+                callback: function(value) {
+                  return 'Rp ' + (value / 1000000) + 'jt';
+                }
+              }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: textColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderExpenseAllocationChartJs() {
+      const ctx = document.getElementById('expenseAllocationChartJs');
+      if (!ctx) return;
+
+      const categories = {};
+      let totalOutflow = 0;
+      DUMMY_DB.transactions.forEach(t => {
+        if (t.type === "Pengeluaran") {
+          categories[t.category] = (categories[t.category] || 0) + t.amount;
+          totalOutflow += t.amount;
+        }
+      });
+
+      const labels = Object.keys(categories);
+      const data = Object.values(categories);
+
+      if (expenseAllocationChartInstance) {
+        expenseAllocationChartInstance.destroy();
+      }
+
+      expenseAllocationChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            backgroundColor: [
+              '#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#6B7280', '#14B8A6'
+            ],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const val = context.raw;
+                  const pct = totalOutflow > 0 ? Math.round((val / totalOutflow) * 100) : 0;
+                  return context.label + ': ' + formatIDR(val) + ` (${pct}%)`;
+                }
+              }
+            }
+          },
+          cutout: '70%'
+        }
+      });
+    }
+
+    // DYNAMIC TEXT EXPLANATIONS GENERATORS
+    function renderDashboardChartExplanation(income, expense, cicilan, dsr) {
+      const target = document.getElementById('chart-explanation');
+      if (!target) return;
+      target.innerHTML = `
+        <div style="background: rgba(15, 23, 42, 0.02); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-top: 10px;">
+          <h5 style="font-weight: 700; margin-bottom: 4px; display:flex; align-items:center; gap:4px; font-size: 11px;">
+            <span class="material-symbols-outlined" style="font-size:14px; color: var(--secondary)">analytics</span>
+            Sinyal Arus Finansial
+          </h5>
+          <p style="font-size: 11px; line-height: 1.4; color: var(--text-muted);">
+            Pendapatan rill Anda bulan ini sebesar <strong>${formatIDR(income)}</strong>, dengan total pengeluaran rill sebesar <strong>${formatIDR(expense)}</strong> (termasuk total cicilan hutang bulanan aktif <strong>${formatIDR(cicilan)}</strong>). Beban utang Anda saat ini memakan sekitar <strong>${dsr}%</strong> dari total kapasitas pemasukan bulanan rill Anda.
+          </p>
+        </div>
+      `;
+    }
+
+    function renderCashflowConclusion(cashflow, savingRatio, dsr) {
+      const target = document.getElementById('cashflow-conclusion-text');
+      if (!target) return;
+      let advice = "";
+      if (cashflow < 0) {
+        advice = `🚨 <strong>Terjadi Defisit Kas!</strong> Pengeluaran total Anda lebih besar dari pendapatan rill bulanan sebesar <strong>${formatIDR(Math.abs(cashflow))}</strong>. Segera aktifkan rencana darurat keuangan dan kurangi alokasi pos gaya hidup (Jajan).`;
+      } else if (dsr > 35) {
+        advice = `⚠️ <strong>Arus Kas Positif Namun Tertekan Hutang!</strong> Kas bersih bulanan rill Anda saat ini adalah <strong>${formatIDR(cashflow)}</strong> (Saving Ratio: ${savingRatio}%). Namun, Rasio Utang (DSR) Anda yang sebesar <strong>${dsr}%</strong> (di atas batas aman 35%) menyedot sisa dana tabungan bulanan. Dianjurkan menggunakan surplus dana ini untuk melakukan pelunasan hutang terkecil (Debt Snowball).`;
+      } else {
+        advice = `🎉 <strong>Struktur Arus Kas Sehat!</strong> Anda berhasil mempertahankan Saving Ratio rill sebesar <strong>${savingRatio}%</strong> bulan ini. Alokasikan sisa dana kas bulanan ini secara konsisten ke Dana Darurat atau Investasi produktif untuk mempercepat terbebas dari sisa hutang.`;
+      }
+      target.innerHTML = advice;
+    }
+
+    function renderEmergencyFundSafetyStatus(emFund, totalExpense) {
+      const target = document.getElementById('em-safety-recommendation');
+      if (!target) return;
+      const months = totalExpense > 0 ? (emFund / totalExpense).toFixed(1) : 0;
+      target.innerHTML = `
+        Simpanan dana darurat Anda sebesar <strong>${formatIDR(emFund)}</strong> saat ini setara dengan <strong>${months} Bulan</strong> kebutuhan rill pengeluaran bulanan Anda (${formatIDR(totalExpense)}/bln). <br><br>
+        Zabir disarankan memiliki ketahanan dana minimal 3-6 bulan untuk mengantisipasi kejadian kritis yang tidak terduga tanpa merusak alur kas usaha bakso Anda.
+      `;
+    }
+
+    function renderFinancialHealthDetailedBreakdown(dsr, savingRatio, emFund, totalExpense) {
+      // DSR
+      const scoreDsrBadge = document.getElementById('score-dsr-badge');
+      const scoreDsrAdvice = document.getElementById('score-dsr-advice');
+      if (scoreDsrBadge && scoreDsrAdvice) {
+        scoreDsrBadge.textContent = `${dsr}%`;
+        if (dsr <= 35) {
+          scoreDsrBadge.className = "badge badge-success";
+          scoreDsrAdvice.innerHTML = "Sangat Aman! Beban cicilan utang bulanan Anda berada di bawah batas kritis ideal (35%).";
+        } else if (dsr <= 50) {
+          scoreDsrBadge.className = "badge badge-warning";
+          scoreDsrAdvice.innerHTML = "Waspada! Beban utang bulanan Anda telah memakan 35%-50% dari pendapatan rill Anda. Batasi pembukaan kredit baru.";
+        } else {
+          scoreDsrBadge.className = "badge badge-danger";
+          scoreDsrAdvice.innerHTML = `Sangat Kritis! Beban utang Anda sebesar <strong>${dsr}%</strong> melumpuhkan fleksibilitas keuangan Anda. Prioritaskan pelunasan utang Kredivo terlebih dahulu.`;
+        }
+      }
+
+      // Saving Ratio
+      const scoreSavingBadge = document.getElementById('score-saving-badge');
+      const scoreSavingAdvice = document.getElementById('score-saving-advice');
+      if (scoreSavingBadge && scoreSavingAdvice) {
+        scoreSavingBadge.textContent = `${savingRatio}%`;
+        if (savingRatio >= 15) {
+          scoreSavingBadge.className = "badge badge-success";
+          scoreSavingAdvice.innerHTML = `Sangat Sehat! Anda berhasil menyisihkan sekitar <strong>${savingRatio}%</strong> dari pendapatan rill Anda untuk ditabung.`;
+        } else if (savingRatio >= 5) {
+          scoreSavingBadge.className = "badge badge-warning";
+          scoreSavingAdvice.innerHTML = "Cukup aman, namun alokasikan sisa belanja harian rill lebih ketat untuk mencapai batas ideal minimal 15%.";
+        } else {
+          scoreSavingBadge.className = "badge badge-danger";
+          scoreSavingAdvice.innerHTML = "Sangat rawan! Kemampuan menabung bulanan rill Anda hampir menyentuh batas kritis tanpa cadangan kas bersih.";
+        }
+      }
+
+      // Emergency Fund Buffer
+      const scoreEmBadge = document.getElementById('score-em-badge');
+      const scoreEmAdvice = document.getElementById('score-em-advice');
+      if (scoreEmBadge && scoreEmAdvice) {
+        const months = totalExpense > 0 ? (emFund / totalExpense).toFixed(1) : 0;
+        scoreEmBadge.textContent = `${months} Bulan`;
+        if (months >= 6) {
+          scoreEmBadge.className = "badge badge-success";
+          scoreEmAdvice.innerHTML = "Sangat tangguh! Dana darurat Anda mampu menutupi seluruh kebutuhan pokok minimal selama 6 bulan krisis.";
+        } else if (months >= 3) {
+          scoreEmBadge.className = "badge badge-warning";
+          scoreEmAdvice.innerHTML = "Stabil. Dana darurat Anda mampu mencukupi 3-5 bulan pengeluaran bulanan. Tingkatkan perlahan ke target 100%.";
+        } else {
+          scoreEmBadge.className = "badge badge-danger";
+          scoreEmAdvice.innerHTML = "Rentan! Simpanan dana darurat Anda saat ini masih terlalu kecil untuk mengamankan keuangan dari kejadian mendadak.";
+        }
+      }
+    }
+
+    // NEW FITUR LOGIC: DEBT PAYOFF SIMULATION (SNOWBALL VS AVALANCHE ENGINE)
+    function runPayoffSimulation() {
+      const extraPaymentInput = document.getElementById('payoff-extra-payment');
+      const methodSelect = document.getElementById('payoff-method');
+      const extraPayment = parseInt(extraPaymentInput.value) || 0;
+      const method = methodSelect.value;
+
+      // Filter debts yang belum lunas
+      let activeDebts = DUMMY_DB.debts.filter(d => d.status !== "Lunas").map(d => ({
+        ...d,
+        sisaHutang: d.sisa,
+        annualInterest: parseFloat(d.bunga.replace(/[^\d.]/g, '')) || 0
+      }));
+
+      if (activeDebts.length === 0) {
+        const resContainer = document.getElementById('payoff-sim-result');
+        resContainer.style.display = "block";
+        resContainer.innerHTML = `
+          <div style="text-align:center;">
+            <span class="material-symbols-outlined" style="font-size:48px; color:var(--success);">celebration</span>
+            <h4 style="margin-top:8px;">Luar Biasa! Anda Bebas Hutang Rill</h4>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:4px;">Tidak terdeteksi hutang aktif di dalam sistem database Anda.</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Sort based on strategy
+      if (method === "snowball") {
+        // Snowball: Lowest balance first
+        activeDebts.sort((a, b) => a.sisaHutang - b.sisaHutang);
+      } else {
+        // Avalanche: Highest interest first
+        activeDebts.sort((a, b) => b.annualInterest - a.annualInterest);
+      }
+
+      let months = 0;
+      let totalInterestPaidMock = 0; // rough estimation for visualization
+      let records = [];
+      let clonedDebts = JSON.parse(JSON.stringify(activeDebts));
+      let isPayedOff = false;
+
+      // Simulasi bulan demi bulan
+      while (!isPayedOff && months < 360) {
+        months++;
+        let activeThisMonth = clonedDebts.filter(d => d.sisaHutang > 0);
+        if (activeThisMonth.length === 0) {
+          isPayedOff = true;
+          break;
+        }
+
+        let snowflakePool = extraPayment;
+
+        // 1. Bayar minimum payment untuk semua hutang aktif
+        activeThisMonth.forEach(d => {
+          let minPay = Math.min(d.cicilan, d.sisaHutang);
+          d.sisaHutang -= minPay;
+          // Anggap porsi bunga 20% dari cicilan rill untuk kalkulasi visual
+          totalInterestPaidMock += (minPay * (d.annualInterest / 100)) / 12;
+        });
+
+        // 2. Alokasikan saldo ekstra bulanan ke sasaran prioritas teratas
+        let priorityDebt = clonedDebts.find(d => d.sisaHutang > 0);
+        if (priorityDebt) {
+          let extraPay = Math.min(snowflakePool, priorityDebt.sisaHutang);
+          priorityDebt.sisaHutang -= extraPay;
+          snowflakePool -= extraPay;
+        }
+
+        // Simpan snapshot status
+        if (clonedDebts.filter(d => d.sisaHutang > 0).length === 0) {
+          isPayedOff = true;
+        }
+      }
+
+      // Tampilkan Hasil Proyeksi
+      const resContainer = document.getElementById('payoff-sim-result');
+      resContainer.style.display = "block";
+      
+      let targetDateStr = new Date();
+      targetDateStr.setMonth(targetDateStr.getMonth() + months);
+      const targetFormatted = targetDateStr.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+
+      let listHtml = "";
+      clonedDebts.forEach(d => {
+        listHtml += `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(15,23,42,0.05);">
+            <span style="font-weight:600;">${d.name} (${d.bank})</span>
+            <span class="badge badge-success">Target Terlunasi</span>
+          </div>
+        `;
+      });
+
+      resContainer.innerHTML = `
+        <h4 style="color: var(--secondary); font-weight:700; display:flex; align-items:center; gap:6px; margin-bottom:12px;">
+          <span class="material-symbols-outlined">insights</span>
+          Hasil Simulasi Pelunasan Tercepat
+        </h4>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+          <div style="background-color:var(--surface); border:1px solid var(--border); padding:12px; border-radius:var(--radius-sm);">
+            <p style="font-size:11px; color:var(--text-muted);">Durasi Bebas Hutang</p>
+            <h3 style="font-size:20px; font-weight:800; color:var(--secondary);">${months} Bulan</h3>
+          </div>
+          <div style="background-color:var(--surface); border:1px solid var(--border); padding:12px; border-radius:var(--radius-sm);">
+            <p style="font-size:11px; color:var(--text-muted);">Target Tanggal Bebas</p>
+            <h3 style="font-size:20px; font-weight:800; color:var(--success);">${targetFormatted}</h3>
+          </div>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">
+          Dengan menambahkan alokasi dana ekstra sebesar <strong>${formatIDR(extraPayment)}</strong> setiap bulan menggunakan metode <strong>${method === "snowball" ? "Debt Snowball" : "Debt Avalanche"}</strong>, Anda dapat menyelesaikan total kewajiban pinjaman Anda lebih cepat dari tenor normal.
+        </p>
+        <div style="background-color:var(--surface); border:1px solid var(--border); padding:12px; border-radius:var(--radius-sm);">
+          <h5 style="font-size:11px; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px;">Urutan Prioritas Pelunasan:</h5>
+          ${listHtml}
+        </div>
+      `;
+      
+      showToast("Proyeksi bebas hutang berhasil disimulasikan!");
+    }
+
+    // NEW FITUR LOGIC: INTERACTIVE FINANCIAL STRESS TESTER ENGINE
+    function runStressSimulation() {
+      const baksoDrop = parseFloat(document.getElementById('stress-bakso-drop').value) || 0;
+      const emergencyCost = parseInt(document.getElementById('stress-emergency-cost').value) || 0;
+
+      // 1. Ambil data asli saat ini
+      let totalIncome = 0;
+      let totalExpense = 0;
+      let baksoLabaRill = 0;
+
+      DUMMY_DB.transactions.forEach(t => {
+        if (t.type === "Pendapatan") totalIncome += t.amount;
+        if (t.type === "Pengeluaran") totalExpense += t.amount;
+        if (t.category === "Laba Usaha") baksoLabaRill += t.amount;
+      });
+
+      let totalCicilan = 0;
+      DUMMY_DB.debts.forEach(d => {
+        if (d.status !== "Lunas") totalCicilan += d.cicilan;
+      });
+      totalExpense += totalCicilan;
+
+      let currentEmFund = 3500000;
+      DUMMY_DB.transactions.forEach(t => {
+        if (t.category === "Dana Darurat") currentEmFund += t.amount;
+      });
+
+      // 2. Hitung Skenario Alternatif akibat stress test
+      const lossLabaBakso = baksoLabaRill * baksoDrop;
+      const altIncome = totalIncome - lossLabaBakso;
+      const altExpense = totalExpense; // Tetap
+      const altCashflow = altIncome - altExpense;
+      const altEmergency = currentEmFund - emergencyCost;
+
+      // 3. Evaluasi Diagnostik
+      let safetyStatus = "AMAN";
+      let safetyClass = "score-sehat";
+      let diagnosticAdvice = "";
+
+      if (altEmergency < 0) {
+        safetyStatus = "SANGAT RAWAN (KRITIS)";
+        safetyClass = "score-darurat";
+        diagnosticAdvice = `🚨 <strong>KEBOCORAN BESAR!</strong> Dana darurat Anda defisit sebesar <strong>${formatIDR(Math.abs(altEmergency))}</strong>. Jika kejadian ini rill terjadi hari ini, Anda terpaksa berutang kembali. Segera batasi seluruh anggaran non-kebutuhan pokok!`;
+      } else if (altCashflow < 0) {
+        safetyStatus = "PERINGATAN (DEFISIT)";
+        safetyClass = "score-waspada";
+        diagnosticAdvice = `⚠️ <strong>ARUS KAS MINUS!</strong> Arus kas bersih bulanan rill Anda berubah menjadi minus <strong>${formatIDR(altCashflow)}</strong> akibat penurunan kinerja bisnis Bakso. Anda harus segera memangkas anggaran pos Jajan & Transportasi.`;
+      } else {
+        safetyStatus = "CUKUP TANGGUH";
+        safetyClass = "score-stabil";
+        diagnosticAdvice = `🎉 <strong>KEUANGAN ANDA KUAT!</strong> Meskipun disimulasikan terjadi krisis, sisa arus kas bersih Anda tetap positif sebesar <strong>${formatIDR(altCashflow)}</strong> dan Dana Darurat masih menyisakan <strong>${formatIDR(altEmergency)}</strong>. Pertahankan konsistensi ini!`;
+      }
+
+      const container = document.getElementById('stress-result-diagnostic');
+      container.style.display = "block";
+      container.innerHTML = `
+        <div style="background-color: var(--surface); border:1px solid var(--border); padding:20px; border-radius:var(--radius-md); margin-top:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h4 style="font-weight:700;">Status Diagnostik Finansial:</h4>
+            <span class="score-badge ${safetyClass}" style="font-size:12px; padding:4px 12px;">${safetyStatus}</span>
+          </div>
+          <p style="font-size:13px; line-height:1.5; color:var(--text-main); margin-bottom:12px;">
+            ${diagnosticAdvice}
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:11px; border-top:1px dashed var(--border); padding-top:12px;">
+            <div>
+              <span style="color:var(--text-muted)">Kas Bersih Simulasi:</span>
+              <strong style="display:block; font-size:13px; color: ${altCashflow < 0 ? 'var(--danger)' : 'var(--success)'}">${formatIDR(altCashflow)}/bln</strong>
+            </div>
+            <div>
+              <span style="color:var(--text-muted)">Sisa Dana Darurat Simulasi:</span>
+              <strong style="display:block; font-size:13px; color: ${altEmergency < 0 ? 'var(--danger)' : 'var(--success)'}">${formatIDR(altEmergency)}</strong>
+            </div>
+          </div>
+        </div>
+      `;
+
+      showToast("Simulasi stress test selesai dievaluasi!", "info");
+    }
+
+    // DATA MUTATION HANDLERS
+    function updateKategoriDropdown() {
+      const type = document.getElementById('tx-type').value;
+      const catSelect = document.getElementById('tx-category');
+      catSelect.innerHTML = "";
+      
+      const categories = type === "Pendapatan" ? ["Gaji", "Tukin", "Lauk Pauk", "Laba Usaha", "Bonus", "Dana Darurat", "Lainnya"] :
+        ["Belanja", "Kendaraan", "Internet", "Listrik", "Gas", "Orang Tua", "Jajan", "Pendidikan", "BPJS", "Pulsa", "Cicilan", "Lainnya"];
+
+      categories.forEach(c => {
+        catSelect.innerHTML += `<option value="${c}">${c}</option>`;
+      });
+    }
+
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
+      if (modalId === 'modal-add-transaksi') {
+        document.getElementById('tx-modal-title').textContent = "Catat Transaksi Keuangan";
+        document.getElementById('tx-modal-submit').textContent = "Simpan Catatan";
+        document.getElementById('tx-edit-index').value = "";
+        updateKategoriDropdown();
+      } else if (modalId === 'modal-add-bakso') {
+        document.getElementById('bk-modal-title').textContent = "Catat Penjualan Usaha Bakso";
+        document.getElementById('bk-modal-submit').textContent = "Simpan Data Usaha";
+        document.getElementById('bk-edit-index').value = "";
+        document.getElementById('bk-salary').value = "30000";
+      } else if (modalId === 'modal-add-reminder') {
+        document.getElementById('rem-modal-title').textContent = "Tambah Jadwal Tagihan / Pengingat";
+        document.getElementById('rem-modal-submit').textContent = "Simpan Jadwal";
+        document.getElementById('rem-edit-id').value = "";
+      } else if (modalId === 'modal-add-debt') {
+        document.getElementById('dt-modal-title').textContent = "Tambah Data Pinjaman / Hutang";
+        document.getElementById('dt-modal-submit').textContent = "Simpan Hutang";
+        document.getElementById('dt-edit-index').value = "";
+        document.getElementById('dt-name').value = "";
+        document.getElementById('dt-bank').value = "";
+        document.getElementById('dt-sisa').value = "";
+        document.getElementById('dt-cicilan').value = "";
+        document.getElementById('dt-bunga').value = "";
+      }
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    // PRIBADI EDIT & SAVE
+    function editTransaction(index) {
+      const tx = DUMMY_DB.transactions[index];
+      openModal('modal-add-transaksi');
+      
+      document.getElementById('tx-modal-title').textContent = "Edit Catatan Transaksi";
+      document.getElementById('tx-modal-submit').textContent = "Simpan Perubahan";
+      document.getElementById('tx-edit-index').value = index;
+      
+      document.getElementById('tx-type').value = tx.type;
+      updateKategoriDropdown();
+      document.getElementById('tx-category').value = tx.category;
+      document.getElementById('tx-desc').value = tx.desc;
+      document.getElementById('tx-amount').value = tx.amount;
+    }
+
+    function handleSaveTransaksi(event) {
+      event.preventDefault();
+      const type = document.getElementById('tx-type').value;
+      const category = document.getElementById('tx-category').value;
+      const desc = document.getElementById('tx-desc').value;
+      const amount = parseInt(document.getElementById('tx-amount').value);
+      const editIndex = document.getElementById('tx-edit-index').value;
+      const date = new Date().toISOString().split('T')[0];
+
+      if (editIndex !== "") {
+        DUMMY_DB.transactions[editIndex] = { ...DUMMY_DB.transactions[editIndex], type, category, desc, amount };
+        showToast("Transaksi berhasil diperbarui!");
+      } else {
+        DUMMY_DB.transactions.push({ id: `tx-${Date.now()}`, date, type, category, desc, amount });
+        showToast("Transaksi baru berhasil dicatat!");
+      }
+
+      closeModal('modal-add-transaksi');
+      saveToLocalStorage();
+      recalculateAndRender();
+    }
+
+    function deleteTransaction(index) {
+      showConfirmModal(
+        "Hapus Transaksi",
+        "Apakah Anda yakin ingin menghapus catatan transaksi pribadi ini?",
+        () => {
+          DUMMY_DB.transactions.splice(index, 1);
+          saveToLocalStorage();
+          showToast("Catatan transaksi dihapus.");
+          recalculateAndRender();
+        }
+      );
+    }
+
+    // USAHA BAKSO EDIT, SAVE, DELETE
+    function editBakso(index) {
+      const bk = DUMMY_DB.baksoSales[index];
+      openModal('modal-add-bakso');
+      
+      document.getElementById('bk-modal-title').textContent = "Edit Penjualan Usaha Bakso";
+      document.getElementById('bk-modal-submit').textContent = "Simpan Perubahan";
+      document.getElementById('bk-edit-index').value = index;
+      
+      document.getElementById('bk-day').value = bk.day || "Senin";
+      document.getElementById('bk-date').value = bk.date || "";
+      document.getElementById('bk-qris').value = bk.qris || 0;
+      document.getElementById('bk-cash').value = bk.cash || 0;
+      document.getElementById('bk-expense').value = bk.expense || 0;
+      document.getElementById('bk-modal-prod').value = bk.modalProd || 0;
+      document.getElementById('bk-modal-belanja').value = bk.modalBelanja || 0;
+      document.getElementById('bk-salary').value = bk.salary || 30000;
+    }
+
+    function handleSaveBakso(event) {
+      event.preventDefault();
+      const day = document.getElementById('bk-day').value;
+      const date = document.getElementById('bk-date').value || new Date().toISOString().split('T')[0];
+      const qris = parseInt(document.getElementById('bk-qris').value) || 0;
+      const cash = parseInt(document.getElementById('bk-cash').value) || 0;
+      const expense = parseInt(document.getElementById('bk-expense').value) || 0;
+      const modalProd = parseInt(document.getElementById('bk-modal-prod').value) || 0;
+      const modalBelanja = parseInt(document.getElementById('bk-modal-belanja').value) || 0;
+      const salary = parseInt(document.getElementById('bk-salary').value) || 30000;
+
+      const omzet = qris + cash;
+      const totalExpense = expense + modalProd + modalBelanja + salary;
+      const laba = omzet - totalExpense;
+      const editIndex = document.getElementById('bk-edit-index').value;
+
+      if (editIndex !== "") {
+        const oldLaba = DUMMY_DB.baksoSales[editIndex].laba;
+        DUMMY_DB.baksoSales[editIndex] = { ...DUMMY_DB.baksoSales[editIndex], day, date, qris, cash, expense, modalProd, modalBelanja, salary, omzet, totalExpense, laba };
+        
+        const txIdx = DUMMY_DB.transactions.findIndex(t => t.category === "Laba Usaha" && t.amount === oldLaba);
+        if (txIdx !== -1) {
+          DUMMY_DB.transactions[txIdx] = { ...DUMMY_DB.transactions[txIdx], date, amount: laba, desc: `Laba Bersih Usaha Bakso (${day}, ${date})` };
+        }
+        showToast("Data penjualan bakso diperbarui!");
+      } else {
+        DUMMY_DB.baksoSales.push({ id: `bk-${Date.now()}`, day, date, qris, cash, expense, modalProd, modalBelanja, salary, omzet, totalExpense, laba });
+        DUMMY_DB.transactions.push({ id: `tx-${Date.now()}`, date, type: "Pendapatan", category: "Laba Usaha", desc: `Laba Bersih Usaha Bakso (${day}, ${date})`, amount: laba });
+        showToast("Data penjualan bakso dicatat!");
+      }
+
+      closeModal('modal-add-bakso');
+      saveToLocalStorage();
+      recalculateAndRender();
+    }
+
+    function deleteBakso(index) {
+      showConfirmModal(
+        "Hapus Penjualan Bakso",
+        "Apakah Anda yakin ingin menghapus data operasional penjualan bakso hari ini? Tindakan ini juga akan menghapus laba terkait di transaksi kas pribadi.",
+        () => {
+          const oldLaba = DUMMY_DB.baksoSales[index].laba;
+          DUMMY_DB.baksoSales.splice(index, 1);
+          
+          const txIdx = DUMMY_DB.transactions.findIndex(t => t.category === "Laba Usaha" && t.amount === oldLaba);
+          if (txIdx !== -1) {
+            DUMMY_DB.transactions.splice(txIdx, 1);
+          }
+          saveToLocalStorage();
+          showToast("Data penjualan bakso dihapus.");
+          recalculateAndRender();
+        }
+      );
+    }
+
+    // BAKSO STOCK VALUE MANIPULATION
+    function openStockModal() {
+      document.getElementById('modal-update-stock').classList.add('active');
+      document.getElementById('bk-new-stock').value = DUMMY_DB.baksoStock || 0;
+    }
+
+    function handleSaveStock(event) {
+      event.preventDefault();
+      const newStock = parseInt(document.getElementById('bk-new-stock').value) || 0;
+      DUMMY_DB.baksoStock = newStock;
+      closeModal('modal-update-stock');
+      saveToLocalStorage();
+      showToast("Nilai persediaan stok berhasil diperbarui!");
+      recalculateAndRender();
+    }
+
+    // BUDGET PLANNER EDIT
+    function editBudget(index) {
+      const b = DUMMY_DB.budget[index];
+      document.getElementById('modal-edit-budget').classList.add('active');
+      
+      document.getElementById('bg-edit-index').value = index;
+      document.getElementById('bg-name').value = b.name;
+      document.getElementById('bg-target').value = b.target;
+      document.getElementById('bg-riil').value = b.riil;
+    }
+
+    function handleSaveBudget(event) {
+      event.preventDefault();
+      const index = document.getElementById('bg-edit-index').value;
+      const target = parseInt(document.getElementById('bg-target').value);
+      const riil = parseInt(document.getElementById('bg-riil').value);
+
+      DUMMY_DB.budget[index].target = target;
+      DUMMY_DB.budget[index].riil = riil;
+
+      closeModal('modal-edit-budget');
+      saveToLocalStorage();
+      showToast("Alokasi budget berhasil diperbarui!");
+      recalculateAndRender();
+    }
+
+    // REMINDER / TAGIHAN CRUD
+    function editReminder(index) {
+      const r = DUMMY_DB.reminders[index];
+      openModal('modal-add-reminder');
+      
+      document.getElementById('rem-modal-title').textContent = "Edit Jadwal Tagihan / Pengingat";
+      document.getElementById('rem-modal-submit').textContent = "Simpan Perubahan";
+      document.getElementById('rem-edit-id').value = index;
+      
+      document.getElementById('rem-date').value = r.date;
+      document.getElementById('rem-name').value = r.name;
+      document.getElementById('rem-type').value = r.type;
+      document.getElementById('rem-amount').value = r.amount;
+    }
+
+    function handleSaveReminder(event) {
+      event.preventDefault();
+      const date = parseInt(document.getElementById('rem-date').value);
+      const name = document.getElementById('rem-name').value;
+      const type = document.getElementById('rem-type').value;
+      const amount = parseInt(document.getElementById('rem-amount').value);
+      const editIndex = document.getElementById('rem-edit-id').value;
+
+      if (editIndex !== "") {
+        DUMMY_DB.reminders[editIndex] = { ...DUMMY_DB.reminders[editIndex], date, name, type, amount };
+        showToast("Jadwal pengingat berhasil diperbarui!");
+      } else {
+        DUMMY_DB.reminders.push({ id: `rem-${Date.now()}`, date, name, type, amount });
+        showToast("Jadwal pengingat baru ditambahkan!");
+      }
+
+      closeModal('modal-add-reminder');
+      saveToLocalStorage();
+      recalculateAndRender();
+    }
+
+    function deleteReminder(index) {
+      showConfirmModal(
+        "Hapus Tagihan",
+        "Apakah Anda yakin ingin menghapus pengingat jadwal tagihan bulanan ini?",
+        () => {
+          DUMMY_DB.reminders.splice(index, 1);
+          saveToLocalStorage();
+          showToast("Jadwal tagihan berhasil dihapus.");
+          recalculateAndRender();
+        }
+      );
+    }
+
+    // MANAJEMEN HUTANG ACTION
+    function editDebt(index) {
+      const d = DUMMY_DB.debts[index];
+      openModal('modal-add-debt');
+      document.getElementById('dt-modal-title').textContent = "Edit Data Pinjaman / Hutang";
+      document.getElementById('dt-modal-submit').textContent = "Simpan Perubahan";
+      document.getElementById('dt-edit-index').value = index;
+
+      document.getElementById('dt-name').value = d.name;
+      document.getElementById('dt-bank').value = d.bank;
+      document.getElementById('dt-sisa').value = d.sisa;
+      document.getElementById('dt-cicilan').value = d.cicilan;
+      document.getElementById('dt-bunga').value = d.bunga;
+    }
+
+    function payMonthlyInstallment(index) {
+      const d = DUMMY_DB.debts[index];
+      if (d.status === "Lunas") {
+        showToast("Hutang ini sudah lunas sepenuhnya!", "warning");
+        return;
+      }
+
+      const paymentAmount = Math.min(d.cicilan, d.sisa);
+      d.sisa -= paymentAmount;
+      
+      d.progress = Math.round(((d.original - d.sisa) / d.original) * 100);
+      
+      if (d.sisa <= 0) {
+        d.status = "Lunas";
+        d.progress = 100;
+        showToast(`Hutang ${d.name} telah lunas sepenuhnya!`);
+      } else {
+        showToast(`Cicilan bulanan ${d.name} sebesar ${formatIDR(paymentAmount)} berhasil dibayarkan!`);
+      }
+
+      const date = new Date().toISOString().split('T')[0];
+      DUMMY_DB.transactions.push({
+        id: `tx-cic-${Date.now()}`,
+        date: date,
+        type: "Pengeluaran",
+        category: "Cicilan", 
+        desc: `Bayar Cicilan Rill ${d.name}`,
+        amount: paymentAmount
+      });
+
+      saveToLocalStorage();
+      recalculateAndRender();
+    }
+
+    function handleSaveDebt(event) {
+      event.preventDefault();
+      const name = document.getElementById('dt-name').value;
+      const bank = document.getElementById('dt-bank').value;
+      const sisa = parseInt(document.getElementById('dt-sisa').value);
+      const cicilan = parseInt(document.getElementById('dt-cicilan').value);
+      const bunga = document.getElementById('dt-bunga').value;
+      const editIndex = document.getElementById('dt-edit-index').value;
+
+      if (editIndex !== "") {
+        const idx = parseInt(editIndex);
+        const original = DUMMY_DB.debts[idx].original || sisa;
+        DUMMY_DB.debts[idx].name = name;
+        DUMMY_DB.debts[idx].bank = bank;
+        DUMMY_DB.debts[idx].sisa = sisa;
+        DUMMY_DB.debts[idx].cicilan = cicilan;
+        DUMMY_DB.debts[idx].bunga = bunga;
+        DUMMY_DB.debts[idx].progress = Math.max(0, Math.min(100, Math.round(((original - sisa) / original) * 100)));
+        if (sisa <= 0) {
+          DUMMY_DB.debts[idx].status = "Lunas";
+          DUMMY_DB.debts[idx].progress = 100;
+        } else {
+          DUMMY_DB.debts[idx].status = "Belum Lunas";
+        }
+        showToast("Data pinjaman berhasil diperbarui!");
+      } else {
+        DUMMY_DB.debts.push({ id: `dt-${Date.now()}`, name, bank, sisa, original: sisa, cicilan, bunga, status: "Belum Lunas", progress: 0 });
+        showToast("Kewajiban hutang baru ditambahkan!");
+      }
+      closeModal('modal-add-debt');
+      saveToLocalStorage();
+      recalculateAndRender();
+    }
+
+    function markDebtLunas(index) {
+      const d = DUMMY_DB.debts[index];
+      d.status = "Lunas";
+      d.sisa = 0;
+      d.progress = 100;
+      showToast(`Hutang ${d.name} ditandai Lunas sepenuhnya!`);
+      saveToLocalStorage();
+      recalculateAndRender();
+    }
+
+    // SETOR DANA DARURAT QUICK ACTION
+    function handleQuickEmergencyFund(event) {
+      event.preventDefault();
+      const desc = document.getElementById('em-quick-desc').value;
+      const amount = parseInt(document.getElementById('em-quick-amount').value);
+      const date = new Date().toISOString().split('T')[0];
+
+      DUMMY_DB.transactions.push({
+        id: `tx-em-${Date.now()}`,
+        date,
+        type: "Pengeluaran", 
+        category: "Dana Darurat",
+        desc: `Setoran: ${desc}`,
+        amount
+      });
+
+      document.getElementById('em-quick-desc').value = "";
+      document.getElementById('em-quick-amount').value = "";
+      showToast("Dana Darurat berhasil ditambahkan!");
+      saveToLocalStorage();
+      recalculateAndRender();
+    }
+
+    function saveSettings(event) {
+      event.preventDefault();
+      const name = document.getElementById('sett-name').value;
+      const emTarget = parseInt(document.getElementById('sett-em-target').value);
+      const geminiApiKey = document.getElementById('sett-gemini-key').value;
+      
+      DUMMY_DB.user.name = name;
+      DUMMY_DB.user.targetEmergencyFund = emTarget;
+      DUMMY_DB.user.geminiApiKey = geminiApiKey;
+      
+      document.querySelector('.profile-info').textContent = name;
+      saveToLocalStorage();
+      showToast("Pengaturan profil berhasil disimpan.");
+      recalculateAndRender();
+    }
+
+    function triggerResetDatabase() {
+      showConfirmModal(
+        "Reset Seluruh Database",
+        "Tindakan ini akan menghapus seluruh data kustomisasi yang telah Anda simpan secara lokal dan mengembalikan data ke bawaan demo awal.",
+        () => {
+          DUMMY_DB = JSON.parse(JSON.stringify(DEFAULT_DB));
+          saveToLocalStorage();
+          showToast("Seluruh database berhasil di-reset!", "warning");
+          
+          document.getElementById('sett-name').value = DUMMY_DB.user.name;
+          document.getElementById('sett-em-target').value = DUMMY_DB.user.targetEmergencyFund;
+          document.getElementById('sett-gemini-key').value = DUMMY_DB.user.geminiApiKey || "";
+          recalculateAndRender();
+        }
+      );
+    }
+
+    // PRINT & EXCEL REPORT TRIGGERS WITH ADVANCED BAKSO PRINTERS
+    function printBaksoReport() {
+      let rowsHtml = "";
+      let totalOmzet = 0;
+      let totalQRIS = 0;
+      let totalCash = 0;
+      let totalModalProd = 0;
+      let totalModalBelanja = 0;
+      let totalExpense = 0;
+      let totalSalary = 0;
+      let totalTotalExpense = 0;
+      let totalLaba = 0;
+
+      DUMMY_DB.baksoSales.forEach(b => {
+        totalOmzet += b.omzet;
+        totalQRIS += b.qris;
+        totalCash += b.cash;
+        totalModalProd += (b.modalProd || 0);
+        totalModalBelanja += (b.modalBelanja || 0);
+        totalExpense += (b.expense || 0);
+        totalSalary += (b.salary || 30000);
+        totalTotalExpense += b.totalExpense;
+        totalLaba += b.laba;
+
+        rowsHtml += `
+          <tr>
+            <td><strong>${b.day}</strong>, ${b.date}</td>
+            <td class="number">${formatIDR(b.qris)}</td>
+            <td class="number">${formatIDR(b.cash)}</td>
+            <td class="number text-success" style="font-weight:700;">${formatIDR(b.omzet)}</td>
+            <td class="number">${formatIDR(b.modalProd || 0)}</td>
+            <td class="number">${formatIDR(b.modalBelanja || 0)}</td>
+            <td class="number">${formatIDR(b.expense || 0)}</td>
+            <td class="number">${formatIDR(b.salary || 30000)}</td>
+            <td class="number text-danger" style="font-weight:600;">${formatIDR(b.totalExpense)}</td>
+            <td class="number text-primary" style="font-weight:800;">${formatIDR(b.laba)}</td>
+          </tr>
+        `;
+      });
+
+      const style = document.createElement('style');
+      style.innerHTML = `
+        @media print {
+          body * { visibility: hidden !important; }
+          #print-section-bakso, #print-section-bakso * { visibility: visible !important; }
+          #print-section-bakso {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 24px !important;
+            box-sizing: border-box;
+            background: white !important;
+            color: black !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+          }
+          @page {
+            size: landscape;
+            margin: 10mm;
+          }
+          table {
+            width: 100% !important;
+            border-collapse: collapse !important;
+            margin-top: 20px !important;
+          }
+          th, td {
+            border: 1px solid #cbd5e1 !important;
+            padding: 8px 10px !important;
+            font-size: 11px !important;
+            color: #0f172a !important;
+          }
+          th {
+            background-color: #0f172a !important;
+            color: white !important;
+            font-weight: bold !important;
+            text-transform: uppercase !important;
+          }
+          .number {
+            text-align: right !important;
+          }
+          .text-success { color: #16a34a !important; }
+          .text-danger { color: #dc2626 !important; }
+          .text-primary { color: #2563eb !important; }
+          .footer-sig {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+          }
+        }
+      `;
+      document.head.appendChild(style);
+
+      const printSection = document.createElement('div');
+      printSection.id = 'print-section-bakso';
+      printSection.innerHTML = `
+        <div style="border-bottom: 3px double #0F172A; padding-bottom: 12px; margin-bottom: 20px;">
+          <h1 style="margin: 0; font-size: 22px; font-weight: 800; text-align: center; letter-spacing: -0.5px; color: #0F172A;">LAPORAN OPERASIONAL & PENJUALAN USAHA BAKSO</h1>
+          <p style="margin: 4px 0 0; font-size: 12px; color: #64748B; text-align: center;">Zabir Finance Manager Pro — Sistem Enterprise</p>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px;">
+          <div style="border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; background-color: #f8fafc;">
+            <div style="font-size: 10px; color: #64748B; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">Total Omzet</div>
+            <div style="font-size: 18px; font-weight: 800; color: #16a34a; margin-top: 4px;">${formatIDR(totalOmzet)}</div>
+          </div>
+          <div style="border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; background-color: #f8fafc;">
+            <div style="font-size: 10px; color: #64748B; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">Total Operasional</div>
+            <div style="font-size: 18px; font-weight: 800; color: #dc2626; margin-top: 4px;">${formatIDR(totalTotalExpense)}</div>
+          </div>
+          <div style="border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; background-color: #f8fafc;">
+            <div style="font-size: 10px; color: #64748B; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">Laba Bersih</div>
+            <div style="font-size: 18px; font-weight: 800; color: #2563eb; margin-top: 4px;">${formatIDR(totalLaba)}</div>
+          </div>
+          <div style="border: 1px solid #cbd5e1; padding: 12px; border-radius: 8px; background-color: #f8fafc;">
+            <div style="font-size: 10px; color: #64748B; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">Nilai Stok Bahan</div>
+            <div style="font-size: 18px; font-weight: 800; color: #f59e0b; margin-top: 4px;">${formatIDR(DUMMY_DB.baksoStock || 0)}</div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Hari & Tanggal</th>
+              <th>QRIS</th>
+              <th>Tunai</th>
+              <th>Total Omzet</th>
+              <th>Modal Produksi</th>
+              <th>Belanja Bahan</th>
+              <th>Pengeluaran Lain</th>
+              <th>Gaji Karyawan</th>
+              <th>Total Pengeluaran</th>
+              <th>Laba Bersih</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+            <tr style="font-weight: bold; background-color: #f1f5f9;">
+              <td>TOTAL AKUMULASI</td>
+              <td class="number">${formatIDR(totalQRIS)}</td>
+              <td class="number">${formatIDR(totalCash)}</td>
+              <td class="number text-success" style="font-weight: 800;">${formatIDR(totalOmzet)}</td>
+              <td class="number">${formatIDR(totalModalProd)}</td>
+              <td class="number">${formatIDR(totalModalBelanja)}</td>
+              <td class="number">${formatIDR(totalExpense)}</td>
+              <td class="number">${formatIDR(totalSalary)}</td>
+              <td class="number text-danger" style="font-weight: 800;">${formatIDR(totalTotalExpense)}</td>
+              <td class="number text-primary" style="font-weight: 800;">${formatIDR(totalLaba)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="footer-sig">
+          <div>
+            <p style="color: #64748B;">Dicetak pada: ${new Date().toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'})}</p>
+          </div>
+          <div style="text-align: center; width: 220px;">
+            <p>Pemilik Usaha,</p>
+            <div style="height: 55px; border-bottom: 1px solid #0f172a; margin-bottom: 4px; width: 160px; margin-left: auto; margin-right: auto;"></div>
+            <p style="font-weight: bold;">Zabir</p>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(printSection);
+
+      window.print();
+
+      printSection.remove();
+      style.remove();
+    }
+
+    function downloadBaksoPDF() {
+      showToast("Membuka jendela cetak. Silakan pilih 'Simpan sebagai PDF' (Save as PDF) pada tujuan printer.", "info");
+      setTimeout(() => {
+        printBaksoReport();
+      }, 800);
+    }
+
+    function downloadBaksoExcel() {
+      let excelTemplate = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <!--[if gte mso 9]>
+          <xml>
+            <x:ExcelWorkbook>
+              <x:ExcelWorksheets>
+                <x:ExcelWorksheet>
+                  <x:Name>Laporan Usaha Bakso</x:Name>
+                  <x:WorksheetOptions>
+                    <x:DisplayGridlines/>
+                  </x:WorksheetOptions>
+                </x:ExcelWorksheet>
+              </x:ExcelWorksheets>
+            </x:ExcelWorkbook>
+          </xml>
+          <![endif]-->
+          <meta charset="utf-8">
+          <style>
+            table { border-collapse: collapse; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+            th { background-color: #0F172A; color: #ffffff; font-weight: bold; padding: 12px; border: 1px solid #cbd5e1; text-align: center; font-size: 11px; }
+            td { padding: 10px; border: 1px solid #cbd5e1; text-align: left; font-size: 11px; }
+            .number { text-align: right; }
+            .header-title { font-size: 16px; font-weight: bold; text-align: center; height: 30px; }
+            .subtitle { font-size: 11px; text-align: center; color: #64748B; height: 20px; }
+          </style>
+        </head>
+        <body>
+          <table>
+            <tr><td colspan="10" class="header-title">LAPORAN OPERASIONAL & PENJUALAN USAHA BAKSO</td></tr>
+            <tr><td colspan="10" class="subtitle">Zabir Finance Manager Pro — Ekspor Sistem rill</td></tr>
+            <tr><td colspan="10" style="height: 15px;"></td></tr>
+            <thead>
+              <tr>
+                <th>Hari & Tanggal</th>
+                <th>Pendapatan QRIS (IDR)</th>
+                <th>Pendapatan Tunai (IDR)</th>
+                <th>Total Omzet (IDR)</th>
+                <th>Modal Produksi (IDR)</th>
+                <th>Belanja Bahan (IDR)</th>
+                <th>Pengeluaran Lain (IDR)</th>
+                <th>Gaji Karyawan (IDR)</th>
+                <th>Total Pengeluaran (IDR)</th>
+                <th>Laba Bersih (IDR)</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      let totalOmzet = 0;
+      let totalQRIS = 0;
+      let totalCash = 0;
+      let totalModalProd = 0;
+      let totalModalBelanja = 0;
+      let totalExpense = 0;
+      let totalSalary = 0;
+      let totalTotalExpense = 0;
+      let totalLaba = 0;
+
+      DUMMY_DB.baksoSales.forEach(b => {
+        totalOmzet += b.omzet;
+        totalQRIS += b.qris;
+        totalCash += b.cash;
+        totalModalProd += (b.modalProd || 0);
+        totalModalBelanja += (b.modalBelanja || 0);
+        totalExpense += (b.expense || 0);
+        totalSalary += (b.salary || 30000);
+        totalTotalExpense += b.totalExpense;
+        totalLaba += b.laba;
+
+        excelTemplate += `
+          <tr>
+            <td>${b.day}, ${b.date}</td>
+            <td class="number">${b.qris}</td>
+            <td class="number">${b.cash}</td>
+            <td class="number" style="font-weight: bold; color: #16A34A;">${b.omzet}</td>
+            <td class="number">${b.modalProd || 0}</td>
+            <td class="number">${b.modalBelanja || 0}</td>
+            <td class="number">${b.expense || 0}</td>
+            <td class="number">${b.salary || 30000}</td>
+            <td class="number" style="color: #DC2626;">${b.totalExpense}</td>
+            <td class="number" style="font-weight: bold; color: #2563EB;">${b.laba}</td>
+          </tr>
+        `;
+      });
+
+      excelTemplate += `
+          <tr style="font-weight: bold; background-color: #f1f5f9;">
+            <td>TOTAL AKUMULASI</td>
+            <td class="number">${totalQRIS}</td>
+            <td class="number">${totalCash}</td>
+            <td class="number" style="color: #16A34A;">${totalOmzet}</td>
+            <td class="number">${totalModalProd}</td>
+            <td class="number">${totalModalBelanja}</td>
+            <td class="number">${totalExpense}</td>
+            <td class="number">${totalSalary}</td>
+            <td class="number" style="color: #DC2626;">${totalTotalExpense}</td>
+            <td class="number" style="color: #2563EB;">${totalLaba}</td>
+          </tr>
+        </tbody>
+      </table>
+      </body>
+      </html>
+      `;
+
+      const blob = new Blob([excelTemplate], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Usaha_Bakso_Zabir.xls`;
+      a.click();
+      showToast("Laporan Excel Usaha Bakso berhasil diunduh!", "success");
+    }
+
+    function triggerPrint() {
+      const printHeader = document.querySelector('.print-header');
+      if (printHeader) printHeader.style.display = "block";
+
+      const printContents = document.getElementById('report-print-area').innerHTML;
+
+      if (printHeader) printHeader.style.display = "none";
+
+      const style = document.createElement('style');
+      style.innerHTML = `
+        @media print {
+          body * { visibility: hidden !important; }
+          #print-section-report, #print-section-report * { visibility: visible !important; }
+          #print-section-report { position: absolute; left: 0; top: 0; width: 100% !important; margin: 0 !important; padding: 24px !important; }
+          #print-section-report table { width: 100% !important; border-collapse: collapse !important; margin-top: 16px; }
+          #print-section-report th, #print-section-report td { border: 1px solid #1e293b !important; padding: 10px !important; color: black !important; text-align: left; }
+          #print-section-report th { background-color: #f1f5f9 !important; font-weight: bold !important; }
+          #print-section-report .print-header { display: block !important; }
+        }
+      `;
+      document.head.appendChild(style);
+
+      const printSection = document.createElement('div');
+      printSection.id = 'print-section-report';
+      printSection.innerHTML = printContents;
+      document.body.appendChild(printSection);
+
+      window.print();
+
+      printSection.remove();
+      style.remove();
+      showToast("Perintah cetak laporan berhasil dieksekusi!");
+    }
+
+    function triggerExcel() {
+      let excelTemplate = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <!--[if gte mso 9]>
+          <xml>
+            <x:ExcelWorkbook>
+              <x:ExcelWorksheets>
+                <x:ExcelWorksheet>
+                  <x:Name>Riwayat Transaksi</x:Name>
+                  <x:WorksheetOptions>
+                    <x:DisplayGridlines/>
+                  </x:WorksheetOptions>
+                </x:ExcelWorksheet>
+              </x:ExcelWorksheets>
+            </x:ExcelWorkbook>
+          </xml>
+          <![endif]-->
+          <style>
+            table { border-collapse: collapse; }
+            th { background-color: #0F172A; color: #ffffff; font-weight: bold; padding: 10px; border: 1px solid #cbd5e1; }
+            td { padding: 10px; border: 1px solid #cbd5e1; }
+          </style>
+        </head>
+        <body>
+          <h3>Zabir Finance Manager Pro - Riwayat Transaksi</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Kategori</th>
+                <th>Keterangan</th>
+                <th>Jumlah (IDR)</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      DUMMY_DB.transactions.forEach(t => {
+        excelTemplate += `
+          <tr>
+            <td>${t.date}</td>
+            <td>${t.category}</td>
+            <td>${t.desc}</td>
+            <td>${t.amount}</td>
+          </tr>
+        `;
+      });
+
+      excelTemplate += `
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob([excelTemplate], { type: 'application/vnd.ms-excel' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laporan_Keuangan_Zabir.xls`;
+      a.click();
+      showToast("Laporan Excel/XML berhasil diekspor!");
+    }
+
+    // GEMINI AI FINANCIAL COACH LOGIC
+    async function sendMessage() {
+      const inputEl = document.getElementById('chat-input-field');
+      const query = inputEl.value.trim();
+      if (!query) return;
+
+      appendMessage(query, "user");
+      inputEl.value = "";
+
+      const loadingMsg = appendMessage("Menganalisis kondisi keuangan Anda...", "system");
+
+      try {
+        const aiResponse = await callGeminiAPI(query);
+        loadingMsg.innerHTML = aiResponse;
+      } catch (err) {
+        loadingMsg.innerHTML = "Maaf, sistem AI sedang sibuk. Namun, berdasarkan data keuangan Anda sekarang, sebaiknya batasi pengeluaran Jajan/Gaya hidup untuk mempercepat pelunasan Kredivo.";
+      }
+    }
+
+    function handleChatKeyPress(event) {
+      if (event.key === 'Enter') sendMessage();
+    }
+
+    function appendMessage(text, sender) {
+      const area = document.getElementById('chat-messages-area');
+      const div = document.createElement('div');
+      div.className = `message ${sender}`;
+      div.innerHTML = text.replace(/\n/g, '<br>');
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+      return div;
+    }
+
+    async function callGeminiAPI(userQuery) {
+      const systemPrompt = `
+        Anda adalah Senior Financial Coach profesional khusus mendampingi Zabir.
+        Data Finansial Zabir Saat Ini:
+        - Pendapatan: Gaji Rp 4.3jt, Tukin Rp 1.6jt, Lauk Pauk Rp 500k, Laba Bakso Rp 500k.
+        - Hutang total: Mandiri 1 (Cicilan 1.65jt/bln), Mandiri 2 (Cicilan 750k/bln), BTN (Cicilan 1.2jt/bln), Kredivo (Cicilan 568k/bln).
+        - Pengeluaran lain: Belanja Rp 2.1jt, Kendaraan Rp 700k, Jajan Rp 500k, Internet Rp 350k, Listrik Rp 300k, Gas Rp 120k, Orang Tua Rp 250k.
+        
+        Berikan jawaban yang ramah, mendidik, pragmatis, penuh optimisme, dan disiplin tinggi.
+        Prioritaskan strategi melunasi Kredivo dengan metode Debt Snowball (melunasi utang terkecil dahulu).
+      `;
+
+      const activeApiKey = DUMMY_DB.user.geminiApiKey || apiKey;
+      if (!activeApiKey) {
+        return "⚠️ <strong>API Key Gemini belum diatur!</strong> Silakan masukkan API Key Gemini Anda di menu <strong>Pengaturan</strong> terlebih dahulu agar dapat berinteraksi secara interaktif dengan asisten kecerdasan buatan Gemini.";
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${activeApiKey}`;
+      
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      let delay = 1000;
+      for (let i = 0; i < 5; i++) {
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) {
+            const result = await response.json();
+            return result.candidates?.[0]?.content?.parts?.[0]?.text || "Coach tidak dapat memformulasikan saran saat ini.";
+          }
+        } catch (e) {}
+        await new Promise(resolve => setTimeout(resolve, delay));
+        delay *= 2;
+      }
+      throw new Error("Gagal terhubung.");
+    }
+
+    async function triggerAiAnalysis() {
+      appendMessage("Berikan saya analisis kondisi keuangan lengkap beserta evaluasi kebocoran pengeluaran saya saat ini.", "user");
+      const loadingMsg = appendMessage("Membaca seluruh lembar database & memetakan arus keuangan...", "system");
+      
+      setTimeout(() => {
+        loadingMsg.innerHTML = `
+          <strong>ANALISIS KEUANGAN KILAT COACH AI GEMINI:</strong><br><br>
+          1. 🚨 <strong>Rasio Utang (DSR) Anda: 60%</strong>. Angka ini di atas batas aman (35%). Total cicilan bulanan Anda adalah Rp4.168.000 dari total pendapatan Rp6.900.000.<br>
+          2. 💸 <strong>Kebocoran Pengeluaran:</strong> Kategori Jajan (Rp500.000) dan Kendaraan (Rp700.000) perlu dihemat sekitar 20% untuk membebaskan arus kas.<br>
+          3. 🎯 <strong>Strategi Snowball Hutang:</strong> Rekomendasi prioritas melunasi <strong>Kredivo (Sisa Rp6.000.000)</strong> terlebih dahulu dalam waktu dekat agar beban mental cicilan Anda berkurang dari 4 menjadi 3 kreditur!<br>
+          4. 🛡️ <strong>Dana Darurat:</strong> Saat ini baru terisi 35% (Rp3.500.000 dari target Rp10.000.000). Tingkatkan perlahan dengan menyisihkan minimal Rp200.000 dari hasil bersih harian Usaha Bakso Anda.
+        `;
+      }, 1500);
+    }
+
+    // BOOTSTRAP INITIALIZATION ON DOM-READY
+    window.onload = async function() {
+      const demoWrapper = document.getElementById('demo-only-wrapper');
+      if (demoWrapper) {
+        demoWrapper.innerHTML = renderDemoOnlyUI();
+      }
+      removeDemoUIForProduction();
+
+      // Isi input setelan awal dari database lokal
+      document.getElementById('sett-name').value = DUMMY_DB.user.name || "Zabir";
+      document.getElementById('sett-em-target').value = DUMMY_DB.user.targetEmergencyFund || 10000000;
+      document.getElementById('sett-gemini-key').value = DUMMY_DB.user.geminiApiKey || "";
+
+      recalculateAndRender();
+      updateClock();
+
+      await loadFromGAS();
+    };
+  </script>
+</body>
+</html>
